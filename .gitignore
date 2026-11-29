@@ -8,3 +8,5 @@ __pycache__/
 
 # Nested repository
 /Modeling-of-Marine-Vehicles/
+/.quarto/
+**/*.quarto_ipynb
