@@ -1,6 +1,8 @@
 project:
   type: book
   output-dir: docs
+  post-render:
+    - "powershell -NoProfile -Command \"New-Item -ItemType File -Path 'docs/.nojekyll' -Force | Out-Null\""
 
 book:
   title: "Modeling of Underwater Marine Vehicles"
