@@ -421,7 +421,7 @@ d_{PN}=y_{j+1}-y_j=\frac{\Delta y_j+\Delta y_{j+1}}{2}.
 <section id="hand-calculation-three-unequal-cells" class="level2">
 <h2 class="anchored" data-anchor-id="hand-calculation-three-unequal-cells">Hand calculation: three unequal cells</h2>
 <p>Take vertical faces at <span class="math inline">\(x=[0,0.1,0.4,1]\)</span>. Then <span class="math inline">\(\Delta x=[0.1,0.3,0.6]\)</span> and <span class="math inline">\(x_c=[0.05,0.25,0.70]\)</span>. Between the first and second centers, <span class="math inline">\(d_{PE}=0.20\)</span>, which is neither <span class="math inline">\(0.1\)</span> nor <span class="math inline">\(0.3\)</span>. The west wall-to-center distance of the first cell is <span class="math inline">\(0.05\)</span>. For a unit diffusion coefficient and unit face area, the interior conductance is <span class="math inline">\(1/0.20=5\)</span>, while the west-wall conductance is <span class="math inline">\(1/0.05=20\)</span>.</p>
-<div id="621603a3" class="cell" data-execution_count="2">
+<div id="eb4fbc07" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>xf_demo <span class="op">=</span> np.array([<span class="fl">0.0</span>, <span class="fl">0.1</span>, <span class="fl">0.4</span>, <span class="fl">1.0</span>])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>xc_demo <span class="op">=</span> <span class="fl">0.5</span><span class="op">*</span>(xf_demo[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> xf_demo[<span class="dv">1</span>:])</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Widths:"</span>, np.diff(xf_demo))</span>
@@ -783,7 +783,7 @@ Figure&nbsp;14.2: Pointwise difference between numerical cell-center values and 
 <section id="verify-global-conservation" class="level2">
 <h2 class="anchored" data-anchor-id="verify-global-conservation">Verify global conservation</h2>
 <p>Summing all assembled cell balances cancels every interior face contribution. The total outward boundary flux must equal the total integrated source. Because all boundary values are zero in this example, the total outward flux is the sum of <span class="math inline">\(D_b\phi_P\)</span> over the four sides.</p>
-<div id="39e722c7" class="cell" data-execution_count="6">
+<div id="cceb0baa" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> total_outward_boundary_flux(g, phi, gamma<span class="op">=</span><span class="fl">1.0</span>):</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    flux <span class="op">=</span> <span class="fl">0.0</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(g.ny):</span>
@@ -864,7 +864,7 @@ Figure&nbsp;14.3: Maximum pointwise error versus nominal grid spacing for unifor
 <section id="additional-boundary-condition-verification-a-linear-field" class="level2">
 <h2 class="anchored" data-anchor-id="additional-boundary-condition-verification-a-linear-field">Additional boundary-condition verification: a linear field</h2>
 <p>For the source-free equation with <span class="math inline">\(\phi(0,y)=0\)</span>, <span class="math inline">\(\phi(1,y)=1\)</span> and zero outward derivative on the north and south walls, the exact solution is <span class="math inline">\(\phi=x\)</span>. This test exercises <strong>both Dirichlet and Neumann boundaries</strong>. The following small modification of the assembly is intentionally shown explicitly rather than hidden behind a generic boundary-condition framework.</p>
-<div id="52b1c783" class="cell" data-execution_count="8">
+<div id="a29ad14d" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mixed boundary test: build the same interior operator using the</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># four-Dirichlet assembler, then remove the north/south Dirichlet</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># conductances (zero Neumann means no face contribution).</span></span>
