@@ -1,0 +1,55 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Modeling of Underwater Marine Vehicles"
+
+  author:
+    - name: Abhijith M S
+      orcid: 0000-0003-1735-1918
+      email: abhijith.ms@manipal.edu
+      affiliations:
+        - name: School of Basic Sciences, Humanities and Social Sciences, Manipal Institute of Technology, Manipal Academy of Higher Education
+          city: Bengaluru
+          country: India
+
+  date: last-modified
+
+  chapters:
+     - index.qmd
+     - chapter1.qmd
+     - chapter2.qmd
+     - problemStatements.qmd
+     
+  navbar:
+    left:
+      - text: Home
+        href: index.qmd
+      - text: Chapter 1
+        href: chapter1.qmd 
+      - text: Chapter 2
+        href: chapter2.qmd   
+      - text: Problem Statements
+        href: problemStatements.qmd
+
+  sidebar:
+    style: docked
+    search: true
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    code-copy: true
+    code-fold: false
+
+  pdf:
+    documentclass: report
+    papersize: a4
+    toc: true
+    number-sections: true
+    colorlinks: true
+    mainfont: "Times New Roman"
+    output-file: Abhijith_Modeling_Underwater_Marine_Vehicles.pdf

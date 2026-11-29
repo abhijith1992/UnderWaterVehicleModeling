@@ -1,0 +1,607 @@
+---
+title: "Mathematical, Physical and Numerical Foundations"
+subtitle: "Preparing to build a nondimensional finite-volume Navier–Stokes solver"
+author: 
+  - name: "Abhijith M S" 
+    affiliation: "Manipal Academy of Higher Education Bengaluru"
+    email: "abhijith.ms@manipal.edu"
+number-sections: false
+#toc: true
+#toc-depth: 1
+format:
+  html:
+    code-fold: false
+    code-tools: true
+    fig-responsive: true
+execute:
+  echo: true
+  warning: false
+  message: false
+jupyter: python3
+---
+
+<!-- # Why this chapter matters {#sec-motivation} -->
+
+The intention of this chapter is to provide a review of the mathematical, physical and numerical concepts that will be used in later chapters. The reader should be able to answer the following questions after reading this chapter:
+
+*(Please refer a standard textbook for more details on the topics covered in this chapter. The contents may contain some mistakes, so please verify the contents with standard textbooks. Also kindly inform the author if you find any mistakes in the contents. Notes prepared from the [NPTEL course titled "Computational Fluid Dynamics using Finite Volume Method"](https://nptel.ac.in/courses/112106294), Prof. Kameswararao Anupindi, IIT Madras.)*
+
+1. Explain the continuum, Newtonian-fluid and incompressibility assumptions.
+2. Use vector calculus and the material derivative in Cartesian coordinates.
+3. Derive conservation of mass and momentum from control-volume balances.
+4. Derive the incompressible Navier–Stokes equations from the stress tensor.
+5. Nondimensionalize the equations using a characteristic length and speed.
+6. Explain the difference between differential and conservative forms.
+7. Recognize the geometric and numerical operations required by a finite-volume solver.
+8. Use Python to test numerical derivatives and basic conservation identities.
+
+::: {.callout-important}
+## Notation used throughout the course
+A tilde denotes a **dimensional** quantity, for example $\tilde{x}$ (in meters) or $\tilde{u}$ (in m/s). Symbols without tildes denote **nondimensional** quantities after the nondimensionalization section. The operator $\frac{\partial}{\partial x}$ is always written explicitly. The symbol $\mu$ denotes dynamic viscosity, $\rho$ density, and $\nu=\mu/\rho$ kinematic viscosity. The letter $p$ denotes nondimensional pressure after scaling.
+:::
+
+# From a physical fluid to a mathematical model
+
+## What is computational fluid dynamics?
+
+Computational fluid dynamics (CFD) replaces a continuum flow problem with a finite collection of algebraic equations. The process involves four distinct models:
+
+- **Physical model:** the actual fluid, its properties and the flow domain.
+- **Mathematical model:** differential equations, boundary conditions and initial conditions.
+- **Discrete model:** finite-volume control volumes, face fluxes, and algebraic equations.
+- **Computational model:** a computer program that implements the discrete model and produces a solution.
+
+
+
+## Continuum hypothesis and fluid properties
+
+At the scale of the intended simulation, assume fluid properties vary smoothly over space and time. Density $\rho$ has units $\mathrm{kg\,m^{-3}}$, dynamic viscosity $\mu$ has units $\mathrm{Pa\,s}$, and kinematic viscosity $\nu=\mu/\rho$ has units $\mathrm{m^2\,s^{-1}}$. A **Newtonian fluid** has viscous stress linearly related to the local rate of deformation. A **constant-density incompressible model** assumes $\rho$ is spatially and temporally constant; this is the model used for our laminar incompressible solver.
+
+A flow can be unsteady while remaining incompressible. Conversely, incompressibility is not the same as setting every velocity derivative to zero: it imposes a particular sum of derivatives.
+
+
+## Eulerian and Lagrangian descriptions
+
+The Lagrangian description follows a moving fluid particle. The Eulerian description observes the velocity field $\tilde{\mathbf u}(\tilde{\mathbf x},\tilde t)$ at fixed spatial positions. A finite-volume solver generally uses the Eulerian description: the mesh is fixed and fluid passes through its faces.
+
+
+# Mathematical tools needed for CFD
+
+## Scalars, vectors and second-order tensors
+
+Pressure is a scalar; velocity is a vector $\tilde{\mathbf u}=\tilde u\mathbf i_x+\tilde v\mathbf i_y+\tilde w\mathbf i_z$. Stress is a second-order tensor, represented by a $3\times3$ matrix. Its component $\tilde\sigma_{ij}$ is the $i$-component of traction on a surface whose outward normal is in direction $j$.
+
+## Gradient, divergence and Laplacian
+
+For a scalar $\phi$,
+
+$$
+\nabla\phi=\mathbf i_x\frac{\partial\phi}{\partial x}+\mathbf i_y\frac{\partial\phi}{\partial y}+\mathbf i_z\frac{\partial\phi}{\partial z}.
+$$
+
+For a velocity field,
+
+$$
+\nabla\cdot\mathbf u=\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}+\frac{\partial w}{\partial z}.
+$$
+
+For a scalar,
+
+$$
+\nabla^2\phi=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}.
+$$
+
+
+## Curl and vorticity
+
+Vorticity is $\mathbf \omega=\nabla\times\mathbf u$. For two-dimensional motion, its out-of-plane component is
+
+$$
+\omega_z=\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}.
+$$
+
+Vorticity is useful when interpreting recirculation in the lid-driven cavity, but it is not a substitute for satisfying momentum and continuity.
+
+## Product rule and divergence theorem
+
+For scalar $\phi$ and vector $\mathbf a$,
+
+$$
+\nabla\cdot(\phi\mathbf a)=\mathbf a\cdot\nabla\phi+\phi\nabla\cdot\mathbf a.
+$$
+
+
+::: {.callout-important}
+## Gauss Divergence Theorem
+The divergence theorem converts a volume integral to the outward flux through its boundary:
+
+$$
+\int_V\nabla\cdot\mathbf a\,dV=\int_{\partial V}\mathbf a\cdot\mathbf n\,dA.
+$$
+
+This identity is the mathematical foundation of finite-volume discretization: **volume change is balanced by flux through faces**.
+:::
+
+
+
+# The material derivative: why convection appears
+
+Consider a scalar $\tilde\phi(\tilde x,\tilde y,\tilde z,\tilde t)$ observed along a moving fluid particle. Applying the chain rule,
+
+$$
+\frac{D\tilde\phi}{D\tilde t}=\frac{\partial\tilde\phi}{\partial\tilde t}+\frac{d\tilde x}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde x}+\frac{d\tilde y}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde y}+\frac{d\tilde z}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde z}.
+$$
+
+Since particle coordinates change with the fluid velocity,
+
+$$
+\boxed{\frac{D\tilde\phi}{D\tilde t}=\frac{\partial\tilde\phi}{\partial\tilde t}+\tilde u\frac{\partial\tilde\phi}{\partial\tilde x}+\tilde v\frac{\partial\tilde\phi}{\partial\tilde y}+\tilde w\frac{\partial\tilde\phi}{\partial\tilde z}.}
+$$
+
+For $\tilde\phi=\tilde u$, the left side is the acceleration of a fluid particle in the $x$ direction. The first term is **local acceleration**, while the remaining terms are **convective acceleration**. Even a steady flow can have nonzero particle acceleration when velocity varies spatially.
+
+::: {.callout-example}
+## Example: steady accelerating flow
+Let $u=x$, $v=0$ in nondimensional coordinates. Then $\frac{\partial u}{\partial t}=0$ but $u\frac{\partial u}{\partial x}=x$. A particle accelerates as it moves through a spatially varying velocity field. This illustrative field is not incompressible because $\nabla\cdot\mathbf u=1$.
+:::
+
+# Conservation laws: from moving systems to fixed volumes
+
+## Extensive and intensive properties
+
+An extensive quantity $B$ is associated with the total material in a system. Its corresponding specific property is $b=B/m$. For example, mass has $b=1$; linear momentum has $b=\tilde{\mathbf u}$.
+
+## Reynolds transport theorem
+
+For a fixed control volume $V$ with outward unit normal $\mathbf n$, the Reynolds transport theorem states
+
+$$
+\frac{dB_{\mathrm{system}}}{d\tilde t}=\frac{\partial}{\partial\tilde t}\int_V\rho b\,dV+\int_{\partial V}\rho b(\tilde{\mathbf u}\cdot\mathbf n)\,dA.
+$$
+
+The first term measures accumulation inside the fixed volume. The second is net outward transport across its boundary. An outward normal velocity contributes positively; inward flow contributes negatively. This sign convention must be preserved in every finite-volume equation.
+
+For a moving or deforming control volume, replace $\tilde{\mathbf u}$ in the flux term by the relative velocity $\tilde{\mathbf u}-\tilde{\mathbf u}_{CV}$; but we will try to limit to cases involving $\tilde{\mathbf u}_{CV}=0$.
+
+# Derivation of conservation of mass
+
+Mass is conserved, so $d m_{\mathrm{system}}/d\tilde t=0$. Taking $b=1$ in the Reynolds transport theorem,
+
+$$
+\frac{\partial}{\partial\tilde t}\int_V\rho\,dV+\int_{\partial V}\rho\tilde{\mathbf u}\cdot\mathbf n\,dA=0.
+$$
+
+Apply the divergence theorem to the surface integral:
+
+$$
+\int_V\left[\frac{\partial\rho}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u})\right]dV=0.
+$$
+
+Because this holds for an arbitrary sufficiently small control volume, the integrand vanishes:
+
+$$
+\boxed{\frac{\partial\rho}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u})=0.}
+$$
+
+Expanding the divergence gives
+
+$$
+\frac{D\rho}{D\tilde t}+\rho\nabla\cdot\tilde{\mathbf u}=0.
+$$
+
+For constant density, $D\rho/D\tilde t=0$, and hence
+
+$$
+\boxed{\frac{\partial\tilde u}{\partial\tilde x}+\frac{\partial\tilde v}{\partial\tilde y}+\frac{\partial\tilde w}{\partial\tilde z}=0.}
+$$
+
+In two dimensions the $z$ term is absent. This equation constrains the velocity field; it does **not** directly specify pressure.
+
+# Derivation of conservation of linear momentum
+
+## Newton's second law for a fluid system
+
+For a material system, the rate of change of linear momentum equals the sum of external forces:
+
+$$
+\frac{d}{d\tilde t}\int_{\mathrm{system}}\rho\tilde{\mathbf u}\,dV=\mathbf F_{\mathrm{surface}}+\mathbf F_{\mathrm{body}}.
+$$
+
+Surface traction on a plane with outward normal $\mathbf n$ is $\tilde{\mathbf \sigma}\cdot\mathbf n$, where $\tilde{\mathbf\sigma}$ is the Cauchy stress tensor. Body force per unit mass is $\tilde{\mathbf f}$. For a fixed control volume,
+
+$$
+\frac{\partial}{\partial\tilde t}\int_V\rho\tilde{\mathbf u}\,dV+\int_{\partial V}\rho\tilde{\mathbf u}(\tilde{\mathbf u}\cdot\mathbf n)\,dA=\int_{\partial V}\tilde{\mathbf\sigma}\cdot\mathbf n\,dA+\int_V\rho\tilde{\mathbf f}\,dV.
+$$
+
+Applying the divergence theorem and localization yields the conservative differential equation
+
+$$
+\boxed{\frac{\partial(\rho\tilde{\mathbf u})}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u}\otimes\tilde{\mathbf u})=\nabla\cdot\tilde{\mathbf\sigma}+\rho\tilde{\mathbf f}.}
+$$
+
+Here $\otimes$ denotes the outer product. Use the continuity equation and the product rule to obtain the material-acceleration form
+
+$$
+\rho\left(\frac{\partial\tilde{\mathbf u}}{\partial\tilde t}+\tilde{\mathbf u}\cdot\nabla\tilde{\mathbf u}\right)=\nabla\cdot\tilde{\mathbf\sigma}+\rho\tilde{\mathbf f}.
+$$
+
+## Pressure and viscous stress
+
+Separate the stress tensor into isotropic pressure and deviatoric viscous stress:
+
+$$
+\tilde{\mathbf\sigma}=-\tilde p\mathbf I+\tilde{\mathbf\tau}.
+$$
+
+For a Newtonian fluid,
+
+$$
+\tilde{\mathbf\tau}=2\mu\tilde{\mathbf D}+\lambda(\nabla\cdot\tilde{\mathbf u})\mathbf I,
+\qquad
+\tilde{\mathbf D}=\frac12\left[\nabla\tilde{\mathbf u}+(\nabla\tilde{\mathbf u})^T\right].
+$$
+
+The second-viscosity coefficient $\lambda$ is immaterial to the present incompressible constant-density model because $\nabla\cdot\tilde{\mathbf u}=0$. In Cartesian coordinates with constant $\mu$,
+
+$$
+\nabla\cdot\tilde{\mathbf \tau}=\mu\nabla^2\tilde{\mathbf u}
+$$
+
+for divergence-free flow. To see why, write $\nabla\cdot[\nabla\tilde{\mathbf u}+(\nabla\tilde{\mathbf u})^T]=\nabla^2\tilde{\mathbf u}+\nabla(\nabla\cdot\tilde{\mathbf u})$; the second term vanishes.
+
+## The dimensional incompressible Navier–Stokes equations
+
+Combining the previous results,
+
+$$
+\boxed{\rho\left(\frac{\partial\tilde{\mathbf u}}{\partial\tilde t}+\tilde{\mathbf u}\cdot\nabla\tilde{\mathbf u}\right)=-\nabla\tilde p+\mu\nabla^2\tilde{\mathbf u}+\rho\tilde{\mathbf f}.}
+$$
+
+For the cavity solver we neglect body forces, assume constant $\rho$ and $\mu$, and consider two-dimensional motion. The dimensional $x$-momentum equation becomes
+
+$$
+\rho\left(\frac{\partial\tilde u}{\partial\tilde t}+\tilde u\frac{\partial\tilde u}{\partial\tilde x}+\tilde v\frac{\partial\tilde u}{\partial\tilde y}\right)=-\frac{\partial\tilde p}{\partial\tilde x}+\mu\left(\frac{\partial^2\tilde u}{\partial\tilde x^2}+\frac{\partial^2\tilde u}{\partial\tilde y^2}\right).
+$$
+
+The $y$-momentum equation follows by exchanging $u$ with $v$ and the pressure derivative direction accordingly.
+
+::: {.callout-warning}
+## Scope of the derived equation
+The simplified viscous Laplacian is valid here because viscosity is constant and velocity is divergence-free. For variable-viscosity fluids, non-Newtonian fluids, compressible flow or turbulence models, the constitutive and transport terms must be reconsidered.
+:::
+
+# Nondimensionalization: the convention used in every solver
+
+## Characteristic scales
+
+Choose a reference length $L$, speed $U$, and density $\rho_0$ (equal to the constant fluid density here). Introduce
+
+$$
+x=\frac{\tilde x}{L},\quad y=\frac{\tilde y}{L},\quad t=\frac{U\tilde t}{L},\quad u=\frac{\tilde u}{U},\quad v=\frac{\tilde v}{U},\quad p=\frac{\tilde p-\tilde p_{ref}}{\rho_0U^2}.
+$$
+
+The reference pressure $\tilde p_{ref}$ is arbitrary for the closed incompressible cavity: only pressure gradients enter the momentum equations. By the chain rule,
+
+$$
+\frac{\partial\tilde u}{\partial\tilde t}=\frac{U^2}{L}\frac{\partial u}{\partial t},\qquad
+\frac{\partial\tilde u}{\partial\tilde x}=\frac{U}{L}\frac{\partial u}{\partial x},\qquad
+\frac{\partial^2\tilde u}{\partial\tilde x^2}=\frac{U}{L^2}\frac{\partial^2u}{\partial x^2},\qquad
+\frac{\partial\tilde p}{\partial\tilde x}=\frac{\rho_0U^2}{L}\frac{\partial p}{\partial x}.
+$$
+
+Substitute into dimensional momentum and divide by $\rho_0U^2/L$:
+
+$$
+\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{\partial p}{\partial x}+\frac{\mu}{\rho_0UL}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right).
+$$
+
+Define the Reynolds number
+
+$$
+\boxed{Re=\frac{\rho_0UL}{\mu}=\frac{UL}{\nu}.}
+$$
+
+## Final nondimensional equations {#sec-ns}
+
+These are the equations implemented in later chapters:
+
+**Continuity**
+
+$$
+\boxed{\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0.}
+$$
+
+**X-momentum**
+
+$$
+\boxed{\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{\partial p}{\partial x}+\frac{1}{Re}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right).}
+$$
+
+**Y-momentum**
+
+$$
+\boxed{\frac{\partial v}{\partial t}+u\frac{\partial v}{\partial x}+v\frac{\partial v}{\partial y}=-\frac{\partial p}{\partial y}+\frac{1}{Re}\left(\frac{\partial^2v}{\partial x^2}+\frac{\partial^2v}{\partial y^2}\right).}
+$$
+
+For the steady solver, set the time derivatives to zero. **Steady flow does not imply zero convection**.
+
+## Conservative form for finite volumes
+
+Using $\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0$,
+
+$$
+\frac{\partial u}{\partial t}+\frac{\partial(u^2)}{\partial x}+\frac{\partial(uv)}{\partial y}=-\frac{\partial p}{\partial x}+\frac{1}{Re}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right),
+$$
+
+$$
+\frac{\partial v}{\partial t}+\frac{\partial(uv)}{\partial x}+\frac{\partial(v^2)}{\partial y}=-\frac{\partial p}{\partial y}+\frac{1}{Re}\left(\frac{\partial^2v}{\partial x^2}+\frac{\partial^2v}{\partial y^2}\right).
+$$
+
+For example,
+
+$$
+\frac{\partial(u^2)}{\partial x}+\frac{\partial(uv)}{\partial y}=u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}+u\left(\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}\right).
+$$
+
+The last term vanishes for a divergence-free velocity field. At the discrete level, conservation is best enforced through **shared face fluxes**, not by assuming every algebraic identity remains exact after approximation.
+
+## Physical interpretation of Reynolds number
+
+$Re$ measures the ratio of inertial to viscous effects for the selected characteristic scales. In the nondimensional momentum equations, $Re$ is inversely proportional to viscous diffusion. Increasing $Re$ does not eliminate viscosity at solid walls (why??); thinner shear layers may require more near-wall resolution.
+
+# Boundary conditions and the lid-driven cavity
+
+The eventual square cavity occupies $0\le x\le1$, $0\le y\le1$. Its upper lid moves right at nondimensional speed $1$; the other three walls are stationary. The no-slip and no-penetration conditions are
+
+| Boundary | $u$ | $v$ |
+|---|---:|---:|
+| Top, $y=1$ | $1$ | $0$ |
+| Bottom, $y=0$ | $0$ | $0$ |
+| Left, $x=0$ | $0$ | $0$ |
+| Right, $x=1$ | $0$ | $0$ |
+
+At the two upper corners, the idealized lid condition is discontinuous relative to the stationary side walls. Numerical implementations must specify a consistent corner treatment and evaluate convergence away from these singular locations. Pressure has no prescribed absolute value; one reference pressure is required to remove the additive null space. The pressure-correction boundary conditions will be derived in Chapter 5 rather than guessed here.
+
+For a steady solve, an initial velocity and pressure guess is an **iteration starting point**, not a physical initial condition for a time-dependent problem.
+
+# How a differential equation becomes a finite-volume equation
+
+## The general nondimensional transport equation
+
+For a transported nondimensional scalar $\phi$ with nondimensional diffusivity $\Gamma$ and source $S$,
+
+$$
+\frac{\partial\phi}{\partial t}+\nabla\cdot(\mathbf u\phi)=\nabla\cdot(\Gamma\nabla\phi)+S.
+$$
+
+This form is appropriate for a scalar normalized so that its transport equation has the stated unit coefficient on accumulation and convection. The precise $\Gamma$ and $S$ depend on the physical quantity and its scaling. For a momentum component, $\Gamma=1/Re$ and the pressure gradient contributes to $S$; the staggered momentum control volumes are treated later.
+
+Integrate over a fixed cell $V_P$:
+
+$$
+\frac{\partial}{\partial t}\int_{V_P}\phi\,dV+\int_{\partial V_P}\phi\mathbf u\cdot\mathbf n\,dA=\int_{\partial V_P}\Gamma\nabla\phi\cdot\mathbf n\,dA+\int_{V_P}S\,dV.
+$$
+
+Approximate surface integrals by sums over cell faces:
+
+$$
+\frac{\partial}{\partial t}(\phi_PV_P)+\sum_f F_f\phi_f=\sum_f\Gamma_f(\nabla\phi)_f\cdot\mathbf n_f A_f+S_PV_P,
+$$
+
+where $F_f=(\mathbf u_f\cdot\mathbf n_f)A_f$ is the **outward signed** volumetric flux for a unit-density nondimensional formulation. At a shared internal face, one cell's outward flux is the neighbor's inward flux. This exact cancellation is central to finite-volume conservation.
+
+## Cell geometry on a non-uniform Cartesian mesh
+
+For a pressure/scalar cell $P=(i,j)$ with vertical faces $x_{i-1/2}$ and $x_{i+1/2}$,
+
+$$
+\Delta x_i=x_{i+1/2}-x_{i-1/2},\qquad x_i=\frac{x_{i-1/2}+x_{i+1/2}}{2},
+$$
+
+with analogous definitions for $y$. For a two-dimensional unit-depth cell,
+
+$$
+V_P=\Delta x_i\Delta y_j,\qquad A_e=A_w=\Delta y_j,\qquad A_n=A_s=\Delta x_i.
+$$
+
+The distance between adjacent cell centers is **not generally** $\Delta x_i$:
+
+$$
+x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2}.
+$$
+
+At a boundary, the distance from a cell center to its wall face is $\Delta x_i/2$. Distinguish face coordinates, cell centers, and neighbor distances in every Python array.
+
+## The discrete diffusion flux
+
+For a constant $\Gamma$ and an orthogonal east face,
+
+$$
+\left(\Gamma\nabla\phi\cdot\mathbf n A\right)_e\approx\Gamma_e A_e\frac{\phi_E-\phi_P}{x_E-x_P}.
+$$
+
+Define $D_e=\Gamma_eA_e/(x_E-x_P)$. The east diffusive contribution is $D_e(\phi_E-\phi_P)$. At a prescribed-value wall, replace the neighbor-center distance with the actual wall-to-center distance. Chapter 2 derives the complete coefficient matrix, including boundary rows.
+
+# Numerical approximations and errors
+
+## Taylor series and first derivatives
+
+For a sufficiently smooth function,
+
+$$
+\phi(x+h)=\phi(x)+h\frac{\partial\phi}{\partial x}+\frac{h^2}{2}\frac{\partial^2\phi}{\partial x^2}+\frac{h^3}{6}\frac{\partial^3\phi}{\partial x^3}+O(h^4).
+$$
+
+Rearranging gives the forward-difference approximation
+
+$$
+\frac{\partial\phi}{\partial x}\approx\frac{\phi(x+h)-\phi(x)}{h},\qquad \text{error }O(h).
+$$
+
+Subtract the Taylor expansion at $x-h$ to obtain the centered difference
+
+$$
+\frac{\partial\phi}{\partial x}\approx\frac{\phi(x+h)-\phi(x-h)}{2h},\qquad \text{error }O(h^2).
+$$
+
+Adding the two expansions and subtracting $2\phi(x)$ yields
+
+$$
+\frac{\partial^2\phi}{\partial x^2}\approx\frac{\phi(x+h)-2\phi(x)+\phi(x-h)}{h^2},\qquad \text{error }O(h^2).
+$$
+
+These formulas apply to **uniformly spaced points**. On a stretched grid, blindly substituting a single local $h$ can give incorrect coefficients and accuracy claims.
+
+## Consistency, stability, convergence and conservation
+
+- **Consistency:** the discrete equation approaches the intended differential equation as mesh spacing and time step decrease.
+- **Stability:** numerical disturbances do not grow without bound under the applicable discretization and solver conditions.
+- **Convergence:** the numerical solution approaches the solution of the continuous problem as the discretization is refined, under appropriate assumptions.
+- **Conservation:** discrete balances preserve quantities through compatible shared-face fluxes.
+
+Iterative residual convergence is **not** the same as grid convergence. A very small algebraic residual may correspond to a coarse, inaccurate spatial solution.
+
+## Residuals and iterative error
+
+For $A\mathbf x=\mathbf b$, define the algebraic residual $\mathbf r=\mathbf b-A\mathbf x$. The error is $\mathbf e=\mathbf x_{exact\ discrete}-\mathbf x$, and $A\mathbf e=\mathbf r$. Thus a small residual does not automatically guarantee a small error when the matrix is poorly conditioned. The full solver will monitor momentum and continuity residuals, global conservation and physically meaningful solution changes.
+
+# Python laboratory: first numerical checks
+
+All quantities in these examples are nondimensional. The snippets can run in Quarto with a Python kernel, or be copied into a Jupyter notebook.
+
+## Set up the environment
+
+Install dependencies once in your Python environment:
+
+```bash
+python -m pip install numpy scipy matplotlib jupyter
+```
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+
+print("NumPy version:", np.__version__)
+```
+
+## Experiment 1: verify the order of finite differences
+
+Choose $\phi(x)=\sin(2\pi x)$. Its exact derivative is $\frac{\partial\phi}{\partial x}=2\pi\cos(2\pi x)$. At $x=0.3$, measure the error while reducing $h$.
+
+```{python}
+x0 = 0.3
+hs = 2.0 ** (-np.arange(3, 12))
+phi = lambda x: np.sin(2 * np.pi * x)
+exact = 2 * np.pi * np.cos(2 * np.pi * x0)
+forward = (phi(x0 + hs) - phi(x0)) / hs
+central = (phi(x0 + hs) - phi(x0 - hs)) / (2 * hs)
+err_f = np.abs(forward - exact)
+err_c = np.abs(central - exact)
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.loglog(hs, err_f, "o-", label="Forward difference")
+ax.loglog(hs, err_c, "s-", label="Central difference")
+ax.loglog(hs, err_f[0] * (hs / hs[0]), "--", label="Reference slope 1")
+ax.loglog(hs, err_c[0] * (hs / hs[0])**2, ":", label="Reference slope 2")
+ax.set(xlabel="Grid spacing h", ylabel="Absolute derivative error")
+ax.legend()
+ax.grid(True, which="both", alpha=0.3)
+plt.show()
+```
+
+**Interpretation:** reducing $h$ by a factor of two should approximately halve the first-order error and quarter the second-order error while truncation error dominates. Extremely small $h$ eventually introduces floating-point roundoff effects.
+
+## Experiment 2: generate and audit a non-uniform grid
+
+Use a symmetric hyperbolic-tangent mapping. The parameter $a=0$ gives a uniform grid; positive $a$ clusters faces near both walls.
+
+$$
+x_{i+1/2}=\frac12\left[1+\frac{\tanh\left(a\left(\frac{2i}{N}-1\right)\right)}{\tanh(a)}\right],\qquad i=0,\ldots,N.
+$$
+
+```{python}
+def grid_faces(n, a=0.0):
+    s = np.linspace(0.0, 1.0, n + 1)
+    if np.isclose(a, 0.0):
+        return s
+    return 0.5 * (1.0 + np.tanh(a * (2.0 * s - 1.0)) / np.tanh(a))
+
+xf = grid_faces(20, a=1.5)
+yf = grid_faces(14, a=1.5)
+xc = 0.5 * (xf[:-1] + xf[1:])
+yc = 0.5 * (yf[:-1] + yf[1:])
+dx, dy = np.diff(xf), np.diff(yf)
+
+assert np.all(dx > 0) and np.all(dy > 0)
+assert np.isclose(np.sum(dx[:, None] * dy[None, :]), 1.0)
+
+fig, ax = plt.subplots(figsize=(6, 5))
+for x in xf:
+    ax.plot([x, x], [0, 1], color="steelblue", linewidth=0.6)
+for y in yf:
+    ax.plot([0, 1], [y, y], color="steelblue", linewidth=0.6)
+ax.set(xlabel="x", ylabel="y", aspect="equal", title="Nondimensional stretched Cartesian grid")
+plt.show()
+print("Minimum and maximum cell widths:", dx.min(), dx.max())
+```
+
+**Check:** explain why $x_{i+1}-x_i$ differs from $\Delta x_i$, and why the sum of all cell areas must equal one.
+
+## Experiment 3: verify face interpolation on unequal cells
+
+For a linear field $\phi(x)=2+3x$, the geometrically weighted interpolation at a face must reproduce the exact face value:
+
+$$
+\phi_f=\frac{x_E-x_f}{x_E-x_P}\phi_P+\frac{x_f-x_P}{x_E-x_P}\phi_E.
+$$
+
+```{python}
+phi = lambda x: 2.0 + 3.0 * x
+xf_internal = xf[1:-1]
+left = xc[:-1]
+right = xc[1:]
+face_values = ((right - xf_internal) * phi(left)
+               + (xf_internal - left) * phi(right)) / (right - left)
+assert np.allclose(face_values, phi(xf_internal))
+print("Maximum interpolation error:", np.max(np.abs(face_values - phi(xf_internal))))
+```
+
+This exactness test should be retained when the grid and interpolation routines are incorporated into the final solver.
+
+# What the SIMPLE solver will eventually compute
+
+The steady nondimensional momentum equations can be written schematically as
+
+$$
+a_Pu_P=\sum_{nb}a_{nb}u_{nb}+b_u-\left(\frac{\partial p}{\partial x}\right)_PV_u,
+$$
+
+$$
+a_Pv_P=\sum_{nb}a_{nb}v_{nb}+b_v-\left(\frac{\partial p}{\partial y}\right)_PV_v.
+$$
+
+The coefficients depend on the momentum control-volume geometry, convection scheme, diffusion and under-relaxation. A guessed pressure field produces provisional velocities that generally violate discrete continuity. SIMPLE derives a pressure correction from this mass imbalance, corrects face velocities and repeats until the coupled equations converge. **The pressure-correction coefficients must be obtained from the discretized momentum equations**; they must not be copied from a time-projection Poisson equation.
+
+At this stage, the key conceptual chain is:
+
+$$
+\text{conservation law}\ \longrightarrow\ \text{control-volume balance}\ \longrightarrow\ \text{face fluxes}\ \longrightarrow\ \text{algebraic system}\ \longrightarrow\ \text{verified solution}.
+$$
+
+# Worked conceptual questions
+
+**Question 1.** Why does $\frac{\partial u}{\partial t}=0$ not imply zero fluid-particle acceleration?  
+**Answer.** The material derivative also includes $u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}$, which can be nonzero in a steady spatially varying field.
+
+**Question 2.** Why does pressure not have a separately prescribed evolution equation in the constant-density incompressible model?  
+**Answer.** Pressure acts as a constraint variable whose gradients enforce divergence-free velocity. Pressure–velocity coupling is required to determine it consistently with momentum and continuity.
+
+**Question 3.** Why is the same internal-face flux essential to two adjacent finite volumes?  
+**Answer.** It leaves one cell and enters its neighbor with equal magnitude and opposite sign, so internal fluxes cancel when cell balances are summed.
+
+**Question 4.** Why does a fine grid not guarantee an accurate solution?  
+**Answer.** The scheme, boundary conditions, solver convergence, physical assumptions and numerical consistency must also be correct; mesh refinement is a test rather than a guarantee.
+
+
