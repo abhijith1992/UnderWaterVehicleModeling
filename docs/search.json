@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Modeling of Underwater Vehicles",
     "section": "",
-    "text": "Undergraduate Research Projects\nWelcome to the CFD solver development research projects.\nThe objective is to develop finite-volume solvers from scratch using Python to investigate wake-induced magnetic fields in electrically conducting seawater.",
+    "text": "Undergraduate Research Projects\nWelcome to the CFD solver development research projects.\nThe objective is to develop finite-volume solvers from scratch to investigate wake-induced magnetic fields in electrically conducting seawater.",
     "crumbs": [
       "Home",
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development for Modeling of Underwater Vehicles</span>"
