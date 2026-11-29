@@ -2,45 +2,45 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Modeling of Underwater Marine Vehicles",
+    "title": "Modeling of Underwater Vehicles",
     "section": "",
-    "text": "0.1 Undergraduate Research Projects\nWelcome to the CFD solver development research projects.\nThe objective is to develop finite-volume solvers from scratch using Python to investigate wake-induced magnetic fields in electrically conducting seawater.",
+    "text": "Undergraduate Research Projects\nWelcome to the CFD solver development research projects.\nThe objective is to develop finite-volume solvers from scratch using Python to investigate wake-induced magnetic fields in electrically conducting seawater.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development for Modeling of Underwater Vehicles</span>"
     ]
   },
   {
     "objectID": "index.html#undergraduate-research-projects",
     "href": "index.html#undergraduate-research-projects",
-    "title": "Modeling of Underwater Marine Vehicles",
+    "title": "Modeling of Underwater Vehicles",
     "section": "",
-    "text": "0.1.1 Research Groups\n\nGroup 1: Wake-induced magnetic fields behind a square cylinder.\nGroup 2: Influence of rectangular-cylinder aspect ratio on wake-induced magnetic fields.",
+    "text": "Research Groups\n\nGroup 1: Wake-induced magnetic fields behind a square cylinder.\nGroup 2: Influence of rectangular-cylinder aspect ratio on wake-induced magnetic fields.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development for Modeling of Underwater Vehicles</span>"
     ]
   },
   {
     "objectID": "index.html#project-details",
     "href": "index.html#project-details",
-    "title": "Modeling of Underwater Marine Vehicles",
-    "section": "0.2 Project Details",
-    "text": "0.2 Project Details\nView the Research Problem Statements",
+    "title": "Modeling of Underwater Vehicles",
+    "section": "Project Details",
+    "text": "Project Details\nView the Research Problem Statements",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development for Modeling of Underwater Vehicles</span>"
     ]
   },
   {
     "objectID": "index.html#numerical-methodology",
     "href": "index.html#numerical-methodology",
-    "title": "Modeling of Underwater Marine Vehicles",
-    "section": "0.3 Numerical Methodology",
-    "text": "0.3 Numerical Methodology\n\nFinite-volume method\nNonuniform Cartesian grids\nIncompressible Navier–Stokes equations\nElectromagnetic induction equations\nPython implementation",
+    "title": "Modeling of Underwater Vehicles",
+    "section": "Numerical Methodology",
+    "text": "Numerical Methodology\n\nFinite-volume method\nNonuniform Cartesian grids\nIncompressible Navier–Stokes equations\nElectromagnetic induction equations\nPython implementation",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development for Modeling of Underwater Vehicles</span>"
     ]
   },
   {
@@ -354,155 +354,155 @@
   {
     "objectID": "chapter2.html",
     "href": "chapter2.html",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "",
     "text": "Learning objectives\nThis chapter develops a complete, reproducible two-dimensional finite-volume solver rather than presenting the method only as algebra. Starting from a nondimensional steady diffusion equation, we construct a stretched mesh, integrate the governing equation over each control volume, evaluate its face fluxes, enforce physical boundary conditions, assemble a sparse linear system, and verify the numerical solution against an exact solution. Every length, coordinate, field value and coefficient in the implementation is nondimensional.\nAfter completing this chapter, you should be able to:",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#conservation-across-shared-faces",
     "href": "chapter2.html#conservation-across-shared-faces",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Conservation across shared faces",
     "text": "Conservation across shared faces\nIf a flux leaving \\(P\\) through its east face is \\(q_e\\), the same physical face is the west face of \\(E\\), where its outward flux is \\(-q_e\\). Using one shared numerical face flux therefore guarantees cancellation of interior contributions when the discrete equations are summed over all cells. Boundary fluxes and sources are all that remain. This is the defining conservative feature of FVM.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#hand-calculation-three-unequal-cells",
     "href": "chapter2.html#hand-calculation-three-unequal-cells",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Hand calculation: three unequal cells",
     "text": "Hand calculation: three unequal cells\nTake vertical faces at \\(x=[0,0.1,0.4,1]\\). Then \\(\\Delta x=[0.1,0.3,0.6]\\) and \\(x_c=[0.05,0.25,0.70]\\). Between the first and second centers, \\(d_{PE}=0.20\\), which is neither \\(0.1\\) nor \\(0.3\\). The west wall-to-center distance of the first cell is \\(0.05\\). For a unit diffusion coefficient and unit face area, the interior conductance is \\(1/0.20=5\\), while the west-wall conductance is \\(1/0.05=20\\).\n\nxf_demo = np.array([0.0, 0.1, 0.4, 1.0])\nxc_demo = 0.5*(xf_demo[:-1] + xf_demo[1:])\nprint(\"Widths:\", np.diff(xf_demo))\nprint(\"Centers:\", xc_demo)\nprint(\"Center distance:\", xc_demo[1] - xc_demo[0])\nprint(\"West wall distance:\", xc_demo[0] - xf_demo[0])\nassert np.isclose(xc_demo[1]-xc_demo[0], 0.2)\nassert np.isclose(np.sum(grid.volume), 1.0)\n\nWidths: [0.1 0.3 0.6]\nCenters: [0.05 0.25 0.7 ]\nCenter distance: 0.2\nWest wall distance: 0.05",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#interpolation-at-an-internal-face",
     "href": "chapter2.html#interpolation-at-an-internal-face",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Interpolation at an internal face",
     "text": "Interpolation at an internal face\nFor a field varying linearly between neighboring centers \\(P\\) and \\(E\\), its face value is\n\\[\n\\phi_e=\\frac{x_E-x_e}{x_E-x_P}\\phi_P+\n\\frac{x_e-x_P}{x_E-x_P}\\phi_E.\n\\]\nEqual averaging is appropriate only when the face lies halfway between the centers. Although our constant-coefficient diffusion solver needs gradients rather than interpolated values, this geometry-weighted formula will be crucial for convection in Chapter 3.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#dirichlet-condition-prescribed-field-value",
     "href": "chapter2.html#dirichlet-condition-prescribed-field-value",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Dirichlet condition: prescribed field value",
     "text": "Dirichlet condition: prescribed field value\nAt a boundary face \\(b\\), suppose \\(\\phi_b=g_b\\) is known. The outward diffusive flux is approximated using the wall-to-center distance \\(d_{Pb}\\):\n\\[\nq_b=D_b(\\phi_P-g_b),\\qquad D_b=\\frac{\\Gamma_b A_b}{d_{Pb}}.\n\\]\nIn the matrix row, add \\(D_b\\) to \\(A_{PP}\\) and add \\(D_bg_b\\) to \\(b_P\\). Do not create a nonexistent boundary-neighbor unknown. For a uniform cell adjacent to a wall, \\(d_{Pb}=\\Delta x_P/2\\) or \\(\\Delta y_P/2\\).",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#neumann-condition-prescribed-outward-derivative-or-flux",
     "href": "chapter2.html#neumann-condition-prescribed-outward-derivative-or-flux",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Neumann condition: prescribed outward derivative or flux",
     "text": "Neumann condition: prescribed outward derivative or flux\nSuppose the prescribed outward normal derivative is\n\\[\n\\left.\\frac{\\partial\\phi}{\\partial n}\\right|_b=g_{n,b}.\n\\]\nThe known outward diffusive flux is \\(q_b=-\\Gamma_bA_bg_{n,b}\\). Since the integrated balance is \\(\\sum_f q_f=s_PV_P\\), move this known boundary flux to the right-hand side: add \\(-q_b=\\Gamma_bA_bg_{n,b}\\) to \\(b_P\\). No boundary conductance is added to the diagonal. In particular, \\(g_{n,b}=0\\) contributes zero.\nA pure-Neumann problem has a constant nullspace and needs both a compatibility condition (net prescribed boundary flux equals the integrated source) and a reference value or zero-mean constraint. Our main example uses Dirichlet conditions on every side, so the matrix is nonsingular.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#robin-condition-conduction-and-a-boundary-resistance",
     "href": "chapter2.html#robin-condition-conduction-and-a-boundary-resistance",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Robin condition: conduction and a boundary resistance",
     "text": "Robin condition: conduction and a boundary resistance\nFor a boundary law written in a consistent outward-flux convention,\n\\[\nq_b=hA_b(\\phi_b-\\phi_\\infty),\n\\]\nand the half-cell conduction relation \\(q_b=\\Gamma A_b(\\phi_P-\\phi_b)/d_{Pb}\\), eliminating \\(\\phi_b\\) gives\n\\[\nq_b=D_{\\mathrm{eff}}(\\phi_P-\\phi_\\infty),\\qquad\nD_{\\mathrm{eff}}=\\frac{A_b}{d_{Pb}/\\Gamma+1/h}.\n\\]\nAdd \\(D_{\\mathrm{eff}}\\) to the diagonal and \\(D_{\\mathrm{eff}}\\phi_\\infty\\) to the right-hand side. This resistance-in-series derivation avoids guessing a ghost-cell value. The same structure will later appear in thermal boundary conditions.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#corner-cells",
     "href": "chapter2.html#corner-cells",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Corner cells",
     "text": "Corner cells\nA corner control volume has two boundary faces. Apply each face condition independently. For example, at the southwest corner with prescribed west and south values, add both wall conductances to the diagonal and both \\(D_bg_b\\) terms to the right-hand side. No special diagonal-neighbor term is needed on an orthogonal five-point stencil.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#worked-coefficient-example",
     "href": "chapter2.html#worked-coefficient-example",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Worked coefficient example",
     "text": "Worked coefficient example\nFor a cell with \\(\\Delta x_P=0.2\\), \\(\\Delta y_P=0.1\\), east-neighbor width \\(0.3\\), north-neighbor height \\(0.15\\), and \\(\\Gamma=1\\), the east conductance is \\(D_e=0.1/[(0.2+0.3)/2]=0.4\\) and the north conductance is \\(D_n=0.2/[(0.1+0.15)/2]=1.6\\). The different face areas and center distances explain why horizontal and vertical coefficients need not be equal.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#assemble-the-system-by-shared-faces",
     "href": "chapter2.html#assemble-the-system-by-shared-faces",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Assemble the system by shared faces",
     "text": "Assemble the system by shared faces\n\n\n\nListing 14.1\n\n\ndef exact_phi(x, y):\n    return np.sin(np.pi*x)*np.sin(np.pi*y)\n\n\ndef exact_source_integral(g):\n    ix = np.cos(np.pi*g.xf[:-1]) - np.cos(np.pi*g.xf[1:])\n    iy = np.cos(np.pi*g.yf[:-1]) - np.cos(np.pi*g.yf[1:])\n    return 2.0 * iy[:, None] * ix[None, :]\n\n\ndef midpoint_source_integral(g):\n    X, Y = np.meshgrid(g.xc, g.yc)\n    return 2.0*np.pi**2*exact_phi(X, Y)*g.volume\n\n\ndef assemble_diffusion(g, gamma=1.0, source_integral=None,\n                       dirichlet=None):\n    \"\"\"Solve -div(gamma grad(phi)) = s on a cell-centered grid.\n\n    All coordinates, fields and coefficients are nondimensional.\n    dirichlet is a dict with west/east/south/north callables.\n    \"\"\"\n    if gamma &lt;= 0:\n        raise ValueError(\"gamma must be positive\")\n    if dirichlet is None:\n        dirichlet = {side: (lambda z: 0.0)\n                     for side in (\"west\", \"east\", \"south\", \"north\")}\n    if set(dirichlet) != {\"west\", \"east\", \"south\", \"north\"}:\n        raise ValueError(\"Specify all four Dirichlet boundary functions\")\n    nx, ny = g.nx, g.ny\n    A = lil_matrix((nx*ny, nx*ny), dtype=float)\n    b = np.zeros(nx*ny)\n    if source_integral is not None:\n        src = np.asarray(source_integral(g), dtype=float)\n        if src.shape != (ny, nx):\n            raise ValueError(\"source_integral must return shape (ny,nx)\")\n        b[:] = src.ravel()\n\n    def idx(j, i):\n        return j*nx + i\n\n    # Every vertical internal face is visited exactly once.\n    for j in range(ny):\n        for i in range(nx-1):\n            p, e = idx(j, i), idx(j, i+1)\n            D = gamma*g.dy[j]/(g.xc[i+1]-g.xc[i])\n            A[p, p] += D\n            A[e, e] += D\n            A[p, e] -= D\n            A[e, p] -= D\n\n    # Every horizontal internal face is visited exactly once.\n    for j in range(ny-1):\n        for i in range(nx):\n            p, n = idx(j, i), idx(j+1, i)\n            D = gamma*g.dx[i]/(g.yc[j+1]-g.yc[j])\n            A[p, p] += D\n            A[n, n] += D\n            A[p, n] -= D\n            A[n, p] -= D\n\n    # Physical boundary faces: wall-to-center distances.\n    for j in range(ny):\n        west = idx(j, 0)\n        east = idx(j, nx-1)\n        Dw = gamma*g.dy[j]/(g.xc[0]-g.xf[0])\n        De = gamma*g.dy[j]/(g.xf[-1]-g.xc[-1])\n        A[west, west] += Dw\n        A[east, east] += De\n        b[west] += Dw*dirichlet[\"west\"](g.yc[j])\n        b[east] += De*dirichlet[\"east\"](g.yc[j])\n    for i in range(nx):\n        south = idx(0, i)\n        north = idx(ny-1, i)\n        Ds = gamma*g.dx[i]/(g.yc[0]-g.yf[0])\n        Dn = gamma*g.dx[i]/(g.yf[-1]-g.yc[-1])\n        A[south, south] += Ds\n        A[north, north] += Dn\n        b[south] += Ds*dirichlet[\"south\"](g.xc[i])\n        b[north] += Dn*dirichlet[\"north\"](g.xc[i])\n    return A.tocsr(), b\n\n\ndef solve_diffusion(nx=32, ny=32, stretch=1.0):\n    g = Grid(stretched_faces(nx, stretch=stretch),\n             stretched_faces(ny, stretch=stretch))\n    A, b = assemble_diffusion(g, source_integral=midpoint_source_integral)\n    solution = spsolve(A, b).reshape(ny, nx)\n    X, Y = np.meshgrid(g.xc, g.yc)\n    reference = exact_phi(X, Y)\n    error = solution-reference\n    residual = b-A@solution.ravel()\n    metrics = {\n        \"max_error\": float(np.max(np.abs(error))),\n        \"rms_error\": float(np.sqrt(np.mean(error**2))),\n        \"max_residual\": float(np.max(np.abs(residual))),\n    }\n    return g, solution, reference, A, b, metrics\n\n\ng, phi, phi_ref, A, b, metrics = solve_diffusion(32, 32, 1.0)\nprint(\"Matrix shape:\", A.shape, \"nonzeros:\", A.nnz)\nprint(\"Error and residual metrics:\", metrics)\nassert np.all(np.isfinite(phi))\nassert metrics[\"max_residual\"] &lt; 1e-9\n\nMatrix shape: (1024, 1024) nonzeros: 4992\nError and residual metrics: {'max_error': 0.0020569442345474975, 'rms_error': 0.0007000950877203442, 'max_residual': 1.4988010832439613e-15}",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#plot-the-numerical-solution-and-error",
     "href": "chapter2.html#plot-the-numerical-solution-and-error",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Plot the numerical solution and error",
     "text": "Plot the numerical solution and error\n\nX, Y = np.meshgrid(g.xc, g.yc)\nfig, ax = plt.subplots(figsize=(6.2, 4.8))\ncontour = ax.contourf(X, Y, phi, levels=24)\nfig.colorbar(contour, ax=ax, label=r\"$\\phi$\")\nax.set(xlabel=r\"$x$\", ylabel=r\"$y$\", aspect=\"equal\",\n       title=\"2D finite-volume diffusion solution\")\nplt.show()\n\n\n\n\n\n\n\nFigure 14.1: Numerical solution of the nondimensional 2D diffusion problem.\n\n\n\n\n\n\nfig, ax = plt.subplots(figsize=(6.2, 4.8))\ncontour = ax.contourf(X, Y, phi-phi_ref, levels=24)\nfig.colorbar(contour, ax=ax, label=r\"$\\phi_h-\\phi_{exact}$\")\nax.set(xlabel=r\"$x$\", ylabel=r\"$y$\", aspect=\"equal\",\n       title=\"Discretization error\")\nplt.show()\n\n\n\n\n\n\n\nFigure 14.2: Pointwise difference between numerical cell-center values and the exact solution.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#verify-global-conservation",
     "href": "chapter2.html#verify-global-conservation",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Verify global conservation",
     "text": "Verify global conservation\nSumming all assembled cell balances cancels every interior face contribution. The total outward boundary flux must equal the total integrated source. Because all boundary values are zero in this example, the total outward flux is the sum of \\(D_b\\phi_P\\) over the four sides.\n\ndef total_outward_boundary_flux(g, phi, gamma=1.0):\n    flux = 0.0\n    for j in range(g.ny):\n        flux += gamma*g.dy[j]*phi[j, 0]/(g.xc[0]-g.xf[0])\n        flux += gamma*g.dy[j]*phi[j, -1]/(g.xf[-1]-g.xc[-1])\n    for i in range(g.nx):\n        flux += gamma*g.dx[i]*phi[0, i]/(g.yc[0]-g.yf[0])\n        flux += gamma*g.dx[i]*phi[-1, i]/(g.yf[-1]-g.yc[-1])\n    return flux\n\noutward = total_outward_boundary_flux(g, phi)\nsource_total = float(np.sum(midpoint_source_integral(g)))\nprint(\"Boundary outward flux:\", outward)\nprint(\"Integrated source:\", source_total)\nprint(\"Global balance error:\", outward-source_total)\nassert np.isclose(outward, source_total, atol=1e-9)\n\nBoundary outward flux: 8.008935329631273\nIntegrated source: 8.008935329631282\nGlobal balance error: -8.881784197001252e-15",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#perform-a-grid-refinement-study",
     "href": "chapter2.html#perform-a-grid-refinement-study",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Perform a grid-refinement study",
     "text": "Perform a grid-refinement study\nA numerical solver should be tested on several grids. Below, the source is integrated by midpoint quadrature, so the observed error includes source quadrature, face-gradient and boundary-closure errors. For a general strongly stretched grid, the convergence behavior depends on mesh smoothness; do not assume a universal observed order from a single mesh pair.\n\nresults = {}\nfor stretch in (0.0, 1.2):\n    sizes, errors = [], []\n    for n in (8, 16, 32, 64):\n        _, _, _, _, _, info = solve_diffusion(n, n, stretch)\n        sizes.append(1.0/n)\n        errors.append(info[\"max_error\"])\n    results[stretch] = (np.array(sizes), np.array(errors))\n    rates = np.log(np.array(errors[:-1])/np.array(errors[1:]))/np.log(2)\n    print(f\"stretch={stretch}: errors={errors}; rates={rates}\")\n\nfig, ax = plt.subplots()\nfor stretch, (h, e) in results.items():\n    ax.loglog(h, e, \"o-\", label=f\"stretch={stretch}\")\nax.set(xlabel=r\"Nominal spacing $1/N$\", ylabel=\"Maximum absolute error\",\n       title=\"Grid refinement\")\nax.grid(True, which=\"both\", alpha=0.25)\nax.legend()\nplt.show()\n\nstretch=0.0: errors=[0.01245783827448077, 0.0031880386905250857, 0.0008016429562848204, 0.0002007008603667204]; rates=[1.96631271 1.99163742 1.99791302]\nstretch=1.2: errors=[0.03654895466222685, 0.010108737414618374, 0.0025925361566243588, 0.0006522960118992005]; rates=[1.85422733 1.9631668  1.9907654 ]\n\n\n\n\n\n\n\n\nFigure 14.3: Maximum pointwise error versus nominal grid spacing for uniform and stretched meshes.\n\n\n\n\n\n\n\n\n\n\n\nNoteWhat does the error comparison mean?\n\n\n\nThe computed unknowns are treated as values at cell centers. The manufactured exact solution is evaluated at the same centers, so the plotted error is a pointwise cell-center comparison. If a different solver defines its unknowns as exact cell averages, compare with exact cell averages instead. The two interpretations should not be silently interchanged when assessing formal accuracy.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {
     "objectID": "chapter2.html#additional-boundary-condition-verification-a-linear-field",
     "href": "chapter2.html#additional-boundary-condition-verification-a-linear-field",
-    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "title": "Finite Volume Discretization from Scratch",
     "section": "Additional boundary-condition verification: a linear field",
     "text": "Additional boundary-condition verification: a linear field\nFor the source-free equation with \\(\\phi(0,y)=0\\), \\(\\phi(1,y)=1\\) and zero outward derivative on the north and south walls, the exact solution is \\(\\phi=x\\). This test exercises both Dirichlet and Neumann boundaries. The following small modification of the assembly is intentionally shown explicitly rather than hidden behind a generic boundary-condition framework.\n\n# Mixed boundary test: build the same interior operator using the\n# four-Dirichlet assembler, then remove the north/south Dirichlet\n# conductances (zero Neumann means no face contribution).\ng2 = Grid(stretched_faces(20, stretch=1.5),\n          stretched_faces(15, stretch=1.1))\nA2, b2 = assemble_diffusion(\n    g2,\n    dirichlet={\"west\": lambda y: 0.0,\n               \"east\": lambda y: 1.0,\n               \"south\": lambda x: 0.0,\n               \"north\": lambda x: 0.0})\nA2 = A2.tolil()\nfor i in range(g2.nx):\n    south = i\n    north = (g2.ny-1)*g2.nx+i\n    Ds = g2.dx[i]/(g2.yc[0]-g2.yf[0])\n    Dn = g2.dx[i]/(g2.yf[-1]-g2.yc[-1])\n    A2[south, south] -= Ds\n    A2[north, north] -= Dn\nphi2 = spsolve(A2.tocsr(), b2).reshape(g2.ny, g2.nx)\nexpected2 = np.broadcast_to(g2.xc, phi2.shape)\nprint(\"Maximum linear-field error:\", np.max(np.abs(phi2-expected2)))\nassert np.max(np.abs(phi2-expected2)) &lt; 1e-10\n\nMaximum linear-field error: 2.1094237467877974e-15\n\n\nThe mixed-boundary test demonstrates that a correct two-point diffusion discretization reproduces a linear field on an orthogonal stretched grid to linear-solver precision. It does not, by itself, verify arbitrary Robin data or variable diffusion coefficients; those are suggested exercises.",
     "crumbs": [
       "Home",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Finite Volume Discretization from Scratch</span>"
     ]
   },
   {

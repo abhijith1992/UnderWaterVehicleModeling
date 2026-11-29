@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Chapter 2: Finite Volume Discretization from Scratch – Modeling of Underwater Marine Vehicles</title>
+<title>Finite Volume Discretization from Scratch – Modeling of Underwater Vehicles</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -152,7 +152,7 @@ window.Quarto = {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Modeling of Underwater Marine Vehicles</span>
+    <span class="navbar-title">Modeling of Underwater Vehicles</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -188,7 +188,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./chapter2.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./chapter2.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Finite Volume Discretization from Scratch</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -211,7 +211,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development Projects</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development for Modeling of Underwater Vehicles</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -223,7 +223,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./chapter2.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Finite Volume Discretization from Scratch</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -263,7 +263,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">Finite Volume Discretization from Scratch</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 <p class="subtitle lead">A nondimensional two-dimensional diffusion solver on non-uniform Cartesian grids</p>
 </div>
 
@@ -374,7 +374,7 @@ x_{k-1/2}=\frac{L_x}{2}\left[1+\frac{\tanh\left(a_x\left(2k/N_x-1\right)\right)}
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="st">"Nondimensional non-uniform Cartesian grid"</span>)</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
-<div id="lst-ch2-mesh" class="listing quarto-float quarto-figure quarto-figure-left anchored" width="409" height="413">
+<div id="lst-ch2-mesh" class="listing quarto-float quarto-figure quarto-figure-left anchored" height="413" width="409">
 <figure class="quarto-float quarto-float-lst figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst quarto-uncaptioned" id="lst-ch2-mesh-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Listing&nbsp;6.1
@@ -421,7 +421,7 @@ d_{PN}=y_{j+1}-y_j=\frac{\Delta y_j+\Delta y_{j+1}}{2}.
 <section id="hand-calculation-three-unequal-cells" class="level2">
 <h2 class="anchored" data-anchor-id="hand-calculation-three-unequal-cells">Hand calculation: three unequal cells</h2>
 <p>Take vertical faces at <span class="math inline">\(x=[0,0.1,0.4,1]\)</span>. Then <span class="math inline">\(\Delta x=[0.1,0.3,0.6]\)</span> and <span class="math inline">\(x_c=[0.05,0.25,0.70]\)</span>. Between the first and second centers, <span class="math inline">\(d_{PE}=0.20\)</span>, which is neither <span class="math inline">\(0.1\)</span> nor <span class="math inline">\(0.3\)</span>. The west wall-to-center distance of the first cell is <span class="math inline">\(0.05\)</span>. For a unit diffusion coefficient and unit face area, the interior conductance is <span class="math inline">\(1/0.20=5\)</span>, while the west-wall conductance is <span class="math inline">\(1/0.05=20\)</span>.</p>
-<div id="e3ff375e" class="cell" data-execution_count="2">
+<div id="64913858" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>xf_demo <span class="op">=</span> np.array([<span class="fl">0.0</span>, <span class="fl">0.1</span>, <span class="fl">0.4</span>, <span class="fl">1.0</span>])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>xc_demo <span class="op">=</span> <span class="fl">0.5</span><span class="op">*</span>(xf_demo[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> xf_demo[<span class="dv">1</span>:])</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Widths:"</span>, np.diff(xf_demo))</span>
@@ -617,7 +617,7 @@ s(x,y)=2\pi^2\sin(\pi x)\sin(\pi y).
 <p>For the main grid-convergence test we deliberately use the <strong>cell-center midpoint approximation</strong> <span class="math inline">\(s_PV_P\)</span> rather than the exact integral. This avoids a special cancellation between the exact source integral and the discrete sine eigenfunction on a uniform mesh that would otherwise make the numerical solution appear exact to roundoff for this particular test, masking truncation error. The exact integral remains useful for an independent conservation experiment.</p>
 <section id="assemble-the-system-by-shared-faces" class="level2">
 <h2 class="anchored" data-anchor-id="assemble-the-system-by-shared-faces">Assemble the system by shared faces</h2>
-<div id="lst-ch2-assembly" class="cell listing quarto-float quarto-figure quarto-figure-left anchored" data-caption="Complete sparse assembly for the nondimensional 2D diffusion equation" data-execution_count="3">
+<div id="lst-ch2-assembly" class="cell listing quarto-float quarto-figure quarto-figure-left anchored" data-execution_count="3" data-caption="Complete sparse assembly for the nondimensional 2D diffusion equation">
 <figure class="quarto-float quarto-float-lst figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-lst quarto-uncaptioned" id="lst-ch2-assembly-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Listing&nbsp;14.1
@@ -783,7 +783,7 @@ Figure&nbsp;14.2: Pointwise difference between numerical cell-center values and 
 <section id="verify-global-conservation" class="level2">
 <h2 class="anchored" data-anchor-id="verify-global-conservation">Verify global conservation</h2>
 <p>Summing all assembled cell balances cancels every interior face contribution. The total outward boundary flux must equal the total integrated source. Because all boundary values are zero in this example, the total outward flux is the sum of <span class="math inline">\(D_b\phi_P\)</span> over the four sides.</p>
-<div id="f5dc94c7" class="cell" data-execution_count="6">
+<div id="fcea3a7d" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> total_outward_boundary_flux(g, phi, gamma<span class="op">=</span><span class="fl">1.0</span>):</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    flux <span class="op">=</span> <span class="fl">0.0</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(g.ny):</span>
@@ -864,7 +864,7 @@ Figure&nbsp;14.3: Maximum pointwise error versus nominal grid spacing for unifor
 <section id="additional-boundary-condition-verification-a-linear-field" class="level2">
 <h2 class="anchored" data-anchor-id="additional-boundary-condition-verification-a-linear-field">Additional boundary-condition verification: a linear field</h2>
 <p>For the source-free equation with <span class="math inline">\(\phi(0,y)=0\)</span>, <span class="math inline">\(\phi(1,y)=1\)</span> and zero outward derivative on the north and south walls, the exact solution is <span class="math inline">\(\phi=x\)</span>. This test exercises <strong>both Dirichlet and Neumann boundaries</strong>. The following small modification of the assembly is intentionally shown explicitly rather than hidden behind a generic boundary-condition framework.</p>
-<div id="88f196bc" class="cell" data-execution_count="8">
+<div id="b933bdf7" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mixed boundary test: build the same interior operator using the</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># four-Dirichlet assembler, then remove the north/south Dirichlet</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># conductances (zero Neumann means no face contribution).</span></span>
@@ -1468,7 +1468,7 @@ Figure&nbsp;14.3: Maximum pointwise error versus nominal grid spacing for unifor
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Chapter 2: Finite Volume Discretization from Scratch"</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Finite Volume Discretization from Scratch"</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "A nondimensional two-dimensional diffusion solver on non-uniform Cartesian grids"</span></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="an">number-sections:</span><span class="co"> false</span></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>

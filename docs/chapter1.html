@@ -8,7 +8,7 @@
 
 <meta name="author" content="Abhijith M S">
 
-<title>Mathematical, Physical and Numerical Foundations – Modeling of Underwater Marine Vehicles</title>
+<title>Mathematical, Physical and Numerical Foundations – Modeling of Underwater Vehicles</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -153,7 +153,7 @@ window.Quarto = {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Modeling of Underwater Marine Vehicles</span>
+    <span class="navbar-title">Modeling of Underwater Vehicles</span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -212,7 +212,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development Projects</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development for Modeling of Underwater Vehicles</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -224,7 +224,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./chapter2.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Finite Volume Discretization from Scratch</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -243,62 +243,17 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#from-a-physical-fluid-to-a-mathematical-model" id="toc-from-a-physical-fluid-to-a-mathematical-model" class="nav-link active" data-scroll-target="#from-a-physical-fluid-to-a-mathematical-model">From a physical fluid to a mathematical model</a>
-  <ul class="collapse">
-  <li><a href="#what-is-computational-fluid-dynamics" id="toc-what-is-computational-fluid-dynamics" class="nav-link" data-scroll-target="#what-is-computational-fluid-dynamics">What is computational fluid dynamics?</a></li>
-  <li><a href="#continuum-hypothesis-and-fluid-properties" id="toc-continuum-hypothesis-and-fluid-properties" class="nav-link" data-scroll-target="#continuum-hypothesis-and-fluid-properties">Continuum hypothesis and fluid properties</a></li>
-  <li><a href="#eulerian-and-lagrangian-descriptions" id="toc-eulerian-and-lagrangian-descriptions" class="nav-link" data-scroll-target="#eulerian-and-lagrangian-descriptions">Eulerian and Lagrangian descriptions</a></li>
-  </ul></li>
-  <li><a href="#mathematical-tools-needed-for-cfd" id="toc-mathematical-tools-needed-for-cfd" class="nav-link" data-scroll-target="#mathematical-tools-needed-for-cfd">Mathematical tools needed for CFD</a>
-  <ul class="collapse">
-  <li><a href="#scalars-vectors-and-second-order-tensors" id="toc-scalars-vectors-and-second-order-tensors" class="nav-link" data-scroll-target="#scalars-vectors-and-second-order-tensors">Scalars, vectors and second-order tensors</a></li>
-  <li><a href="#gradient-divergence-and-laplacian" id="toc-gradient-divergence-and-laplacian" class="nav-link" data-scroll-target="#gradient-divergence-and-laplacian">Gradient, divergence and Laplacian</a></li>
-  <li><a href="#curl-and-vorticity" id="toc-curl-and-vorticity" class="nav-link" data-scroll-target="#curl-and-vorticity">Curl and vorticity</a></li>
-  <li><a href="#product-rule-and-divergence-theorem" id="toc-product-rule-and-divergence-theorem" class="nav-link" data-scroll-target="#product-rule-and-divergence-theorem">Product rule and divergence theorem</a></li>
-  </ul></li>
-  <li><a href="#the-material-derivative-why-convection-appears" id="toc-the-material-derivative-why-convection-appears" class="nav-link" data-scroll-target="#the-material-derivative-why-convection-appears">The material derivative: why convection appears</a>
-  <ul class="collapse">
-  <li><a href="#example-steady-accelerating-flow" id="toc-example-steady-accelerating-flow" class="nav-link" data-scroll-target="#example-steady-accelerating-flow">Example: steady accelerating flow</a></li>
-  </ul></li>
-  <li><a href="#conservation-laws-from-moving-systems-to-fixed-volumes" id="toc-conservation-laws-from-moving-systems-to-fixed-volumes" class="nav-link" data-scroll-target="#conservation-laws-from-moving-systems-to-fixed-volumes">Conservation laws: from moving systems to fixed volumes</a>
-  <ul class="collapse">
-  <li><a href="#extensive-and-intensive-properties" id="toc-extensive-and-intensive-properties" class="nav-link" data-scroll-target="#extensive-and-intensive-properties">Extensive and intensive properties</a></li>
-  <li><a href="#reynolds-transport-theorem" id="toc-reynolds-transport-theorem" class="nav-link" data-scroll-target="#reynolds-transport-theorem">Reynolds transport theorem</a></li>
-  </ul></li>
+  <li><a href="#from-a-physical-fluid-to-a-mathematical-model" id="toc-from-a-physical-fluid-to-a-mathematical-model" class="nav-link active" data-scroll-target="#from-a-physical-fluid-to-a-mathematical-model">From a physical fluid to a mathematical model</a></li>
+  <li><a href="#mathematical-tools-needed-for-cfd" id="toc-mathematical-tools-needed-for-cfd" class="nav-link" data-scroll-target="#mathematical-tools-needed-for-cfd">Mathematical tools needed for CFD</a></li>
+  <li><a href="#the-material-derivative-why-convection-appears" id="toc-the-material-derivative-why-convection-appears" class="nav-link" data-scroll-target="#the-material-derivative-why-convection-appears">The material derivative: why convection appears</a></li>
+  <li><a href="#conservation-laws-from-moving-systems-to-fixed-volumes" id="toc-conservation-laws-from-moving-systems-to-fixed-volumes" class="nav-link" data-scroll-target="#conservation-laws-from-moving-systems-to-fixed-volumes">Conservation laws: from moving systems to fixed volumes</a></li>
   <li><a href="#derivation-of-conservation-of-mass" id="toc-derivation-of-conservation-of-mass" class="nav-link" data-scroll-target="#derivation-of-conservation-of-mass">Derivation of conservation of mass</a></li>
-  <li><a href="#derivation-of-conservation-of-linear-momentum" id="toc-derivation-of-conservation-of-linear-momentum" class="nav-link" data-scroll-target="#derivation-of-conservation-of-linear-momentum">Derivation of conservation of linear momentum</a>
-  <ul class="collapse">
-  <li><a href="#newtons-second-law-for-a-fluid-system" id="toc-newtons-second-law-for-a-fluid-system" class="nav-link" data-scroll-target="#newtons-second-law-for-a-fluid-system">Newton’s second law for a fluid system</a></li>
-  <li><a href="#pressure-and-viscous-stress" id="toc-pressure-and-viscous-stress" class="nav-link" data-scroll-target="#pressure-and-viscous-stress">Pressure and viscous stress</a></li>
-  <li><a href="#the-dimensional-incompressible-navierstokes-equations" id="toc-the-dimensional-incompressible-navierstokes-equations" class="nav-link" data-scroll-target="#the-dimensional-incompressible-navierstokes-equations">The dimensional incompressible Navier–Stokes equations</a></li>
-  </ul></li>
-  <li><a href="#nondimensionalization-the-convention-used-in-every-solver" id="toc-nondimensionalization-the-convention-used-in-every-solver" class="nav-link" data-scroll-target="#nondimensionalization-the-convention-used-in-every-solver">Nondimensionalization: the convention used in every solver</a>
-  <ul class="collapse">
-  <li><a href="#characteristic-scales" id="toc-characteristic-scales" class="nav-link" data-scroll-target="#characteristic-scales">Characteristic scales</a></li>
-  <li><a href="#sec-ns" id="toc-sec-ns" class="nav-link" data-scroll-target="#sec-ns">Final nondimensional equations</a></li>
-  <li><a href="#conservative-form-for-finite-volumes" id="toc-conservative-form-for-finite-volumes" class="nav-link" data-scroll-target="#conservative-form-for-finite-volumes">Conservative form for finite volumes</a></li>
-  <li><a href="#physical-interpretation-of-reynolds-number" id="toc-physical-interpretation-of-reynolds-number" class="nav-link" data-scroll-target="#physical-interpretation-of-reynolds-number">Physical interpretation of Reynolds number</a></li>
-  </ul></li>
+  <li><a href="#derivation-of-conservation-of-linear-momentum" id="toc-derivation-of-conservation-of-linear-momentum" class="nav-link" data-scroll-target="#derivation-of-conservation-of-linear-momentum">Derivation of conservation of linear momentum</a></li>
+  <li><a href="#nondimensionalization-the-convention-used-in-every-solver" id="toc-nondimensionalization-the-convention-used-in-every-solver" class="nav-link" data-scroll-target="#nondimensionalization-the-convention-used-in-every-solver">Nondimensionalization: the convention used in every solver</a></li>
   <li><a href="#boundary-conditions-and-the-lid-driven-cavity" id="toc-boundary-conditions-and-the-lid-driven-cavity" class="nav-link" data-scroll-target="#boundary-conditions-and-the-lid-driven-cavity">Boundary conditions and the lid-driven cavity</a></li>
-  <li><a href="#how-a-differential-equation-becomes-a-finite-volume-equation" id="toc-how-a-differential-equation-becomes-a-finite-volume-equation" class="nav-link" data-scroll-target="#how-a-differential-equation-becomes-a-finite-volume-equation">How a differential equation becomes a finite-volume equation</a>
-  <ul class="collapse">
-  <li><a href="#the-general-nondimensional-transport-equation" id="toc-the-general-nondimensional-transport-equation" class="nav-link" data-scroll-target="#the-general-nondimensional-transport-equation">The general nondimensional transport equation</a></li>
-  <li><a href="#cell-geometry-on-a-non-uniform-cartesian-mesh" id="toc-cell-geometry-on-a-non-uniform-cartesian-mesh" class="nav-link" data-scroll-target="#cell-geometry-on-a-non-uniform-cartesian-mesh">Cell geometry on a non-uniform Cartesian mesh</a></li>
-  <li><a href="#the-discrete-diffusion-flux" id="toc-the-discrete-diffusion-flux" class="nav-link" data-scroll-target="#the-discrete-diffusion-flux">The discrete diffusion flux</a></li>
-  </ul></li>
-  <li><a href="#numerical-approximations-and-errors" id="toc-numerical-approximations-and-errors" class="nav-link" data-scroll-target="#numerical-approximations-and-errors">Numerical approximations and errors</a>
-  <ul class="collapse">
-  <li><a href="#taylor-series-and-first-derivatives" id="toc-taylor-series-and-first-derivatives" class="nav-link" data-scroll-target="#taylor-series-and-first-derivatives">Taylor series and first derivatives</a></li>
-  <li><a href="#consistency-stability-convergence-and-conservation" id="toc-consistency-stability-convergence-and-conservation" class="nav-link" data-scroll-target="#consistency-stability-convergence-and-conservation">Consistency, stability, convergence and conservation</a></li>
-  <li><a href="#residuals-and-iterative-error" id="toc-residuals-and-iterative-error" class="nav-link" data-scroll-target="#residuals-and-iterative-error">Residuals and iterative error</a></li>
-  </ul></li>
-  <li><a href="#python-laboratory-first-numerical-checks" id="toc-python-laboratory-first-numerical-checks" class="nav-link" data-scroll-target="#python-laboratory-first-numerical-checks">Python laboratory: first numerical checks</a>
-  <ul class="collapse">
-  <li><a href="#set-up-the-environment" id="toc-set-up-the-environment" class="nav-link" data-scroll-target="#set-up-the-environment">Set up the environment</a></li>
-  <li><a href="#experiment-1-verify-the-order-of-finite-differences" id="toc-experiment-1-verify-the-order-of-finite-differences" class="nav-link" data-scroll-target="#experiment-1-verify-the-order-of-finite-differences">Experiment 1: verify the order of finite differences</a></li>
-  <li><a href="#experiment-2-generate-and-audit-a-non-uniform-grid" id="toc-experiment-2-generate-and-audit-a-non-uniform-grid" class="nav-link" data-scroll-target="#experiment-2-generate-and-audit-a-non-uniform-grid">Experiment 2: generate and audit a non-uniform grid</a></li>
-  <li><a href="#experiment-3-verify-face-interpolation-on-unequal-cells" id="toc-experiment-3-verify-face-interpolation-on-unequal-cells" class="nav-link" data-scroll-target="#experiment-3-verify-face-interpolation-on-unequal-cells">Experiment 3: verify face interpolation on unequal cells</a></li>
-  </ul></li>
+  <li><a href="#how-a-differential-equation-becomes-a-finite-volume-equation" id="toc-how-a-differential-equation-becomes-a-finite-volume-equation" class="nav-link" data-scroll-target="#how-a-differential-equation-becomes-a-finite-volume-equation">How a differential equation becomes a finite-volume equation</a></li>
+  <li><a href="#numerical-approximations-and-errors" id="toc-numerical-approximations-and-errors" class="nav-link" data-scroll-target="#numerical-approximations-and-errors">Numerical approximations and errors</a></li>
+  <li><a href="#python-laboratory-first-numerical-checks" id="toc-python-laboratory-first-numerical-checks" class="nav-link" data-scroll-target="#python-laboratory-first-numerical-checks">Python laboratory: first numerical checks</a></li>
   <li><a href="#what-the-simple-solver-will-eventually-compute" id="toc-what-the-simple-solver-will-eventually-compute" class="nav-link" data-scroll-target="#what-the-simple-solver-will-eventually-compute">What the SIMPLE solver will eventually compute</a></li>
   <li><a href="#worked-conceptual-questions" id="toc-worked-conceptual-questions" class="nav-link" data-scroll-target="#worked-conceptual-questions">Worked conceptual questions</a></li>
   </ul>
@@ -749,7 +704,7 @@ x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2}.
 <h2 class="anchored" data-anchor-id="set-up-the-environment">Set up the environment</h2>
 <p>Install dependencies once in your Python environment:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install numpy scipy matplotlib jupyter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="5c1698d6" class="cell" data-execution_count="1">
+<div id="d4ac96f9" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse <span class="im">import</span> diags</span>
@@ -764,7 +719,7 @@ x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2}.
 <section id="experiment-1-verify-the-order-of-finite-differences" class="level2">
 <h2 class="anchored" data-anchor-id="experiment-1-verify-the-order-of-finite-differences">Experiment 1: verify the order of finite differences</h2>
 <p>Choose <span class="math inline">\(\phi(x)=\sin(2\pi x)\)</span>. Its exact derivative is <span class="math inline">\(\frac{\partial\phi}{\partial x}=2\pi\cos(2\pi x)\)</span>. At <span class="math inline">\(x=0.3\)</span>, measure the error while reducing <span class="math inline">\(h\)</span>.</p>
-<div id="2377ff2a" class="cell" data-execution_count="2">
+<div id="1ad59ea9" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> <span class="fl">0.3</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>hs <span class="op">=</span> <span class="fl">2.0</span> <span class="op">**</span> (<span class="op">-</span>np.arange(<span class="dv">3</span>, <span class="dv">12</span>))</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="kw">lambda</span> x: np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> x)</span>
@@ -799,7 +754,7 @@ x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2}.
 <p><span class="math display">\[
 x_{i+1/2}=\frac12\left[1+\frac{\tanh\left(a\left(\frac{2i}{N}-1\right)\right)}{\tanh(a)}\right],\qquad i=0,\ldots,N.
 \]</span></p>
-<div id="4647c9e4" class="cell" data-execution_count="3">
+<div id="82fdcef4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grid_faces(n, a<span class="op">=</span><span class="fl">0.0</span>):</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.linspace(<span class="fl">0.0</span>, <span class="fl">1.0</span>, n <span class="op">+</span> <span class="dv">1</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> np.isclose(a, <span class="fl">0.0</span>):</span>
@@ -842,7 +797,7 @@ x_{i+1/2}=\frac12\left[1+\frac{\tanh\left(a\left(\frac{2i}{N}-1\right)\right)}{\
 <p><span class="math display">\[
 \phi_f=\frac{x_E-x_f}{x_E-x_P}\phi_P+\frac{x_f-x_P}{x_E-x_P}\phi_E.
 \]</span></p>
-<div id="f1bedabf" class="cell" data-execution_count="4">
+<div id="4da9d9d3" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="kw">lambda</span> x: <span class="fl">2.0</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">*</span> x</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>xf_internal <span class="op">=</span> xf[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>left <span class="op">=</span> xc[:<span class="op">-</span><span class="dv">1</span>]</span>
@@ -1419,13 +1374,13 @@ a_Pv_P=\sum_{nb}a_{nb}v_{nb}+b_v-\left(\frac{\partial p}{\partial y}\right)_PV_v
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./index.html" class="pagination-link" aria-label="CFD Solver Development Projects">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development Projects</span></span>
+      <a href="./index.html" class="pagination-link" aria-label="CFD Solver Development for Modeling of Underwater Vehicles">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development for Modeling of Underwater Vehicles</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./chapter2.html" class="pagination-link" aria-label="Chapter 2: Finite Volume Discretization from Scratch">
-        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./chapter2.html" class="pagination-link" aria-label="Finite Volume Discretization from Scratch">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Finite Volume Discretization from Scratch</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
@@ -1437,8 +1392,8 @@ a_Pv_P=\sum_{nb}a_{nb}v_{nb}+b_v-\left(\frac{\partial p}{\partial y}\right)_PV_v
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">    affiliation: "Manipal Academy of Higher Education Bengaluru"</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">    email: "abhijith.ms@manipal.edu"</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="an">number-sections:</span><span class="co"> false</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">#toc: true</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">#toc-depth: 1</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="an">toc-depth:</span><span class="co"> 1</span></span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: false</span></span>

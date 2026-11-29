@@ -5,7 +5,7 @@ project:
     - "powershell -NoProfile -Command \"New-Item -ItemType File -Path 'docs/.nojekyll' -Force | Out-Null\""
 
 book:
-  title: "Modeling of Underwater Marine Vehicles"
+  title: "Modeling of Underwater Vehicles"
 
   author:
     - name: Abhijith M S
