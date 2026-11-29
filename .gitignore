@@ -1,0 +1,12 @@
+# Quarto temporary files
+.quarto/
+_book/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Nested repository
+/Modeling-of-Marine-Vehicles/
+/.quarto/
+**/*.quarto_ipynb

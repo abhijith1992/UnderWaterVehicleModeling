@@ -1,0 +1,30 @@
+---
+title: "CFD Solver Development Projects"
+author: "Abhijith M S"
+---
+
+## Undergraduate Research Projects
+
+Welcome to the CFD solver development research projects.
+
+The objective is to develop finite-volume solvers
+from scratch using Python to investigate wake-induced
+magnetic fields in electrically conducting seawater.
+
+### Research Groups
+
+- **Group 1:** Wake-induced magnetic fields behind a square cylinder.
+
+- **Group 2:** Influence of rectangular-cylinder aspect ratio on wake-induced magnetic fields.
+
+## Project Details
+
+[View the Research Problem Statements](problemStatements.qmd)
+
+## Numerical Methodology
+
+- Finite-volume method
+- Nonuniform Cartesian grids
+- Incompressible Navier–Stokes equations
+- Electromagnetic induction equations
+- Python implementation

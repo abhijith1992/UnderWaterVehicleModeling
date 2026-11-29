@@ -1,0 +1,633 @@
+---
+title: "Chapter 2: Finite Volume Discretization from Scratch"
+subtitle: "A nondimensional two-dimensional diffusion solver on non-uniform Cartesian grids"
+number-sections: false
+toc: true
+toc-depth: 1
+format:
+  html:
+    code-fold: false
+    code-tools: true
+    fig-responsive: true
+execute:
+  echo: true
+  warning: false
+  message: false
+jupyter: python3
+---
+
+# Learning objectives {#sec-ch2-objectives}
+
+This chapter develops a **complete, reproducible two-dimensional finite-volume solver** rather than presenting the method only as algebra. Starting from a nondimensional steady diffusion equation, we construct a stretched mesh, integrate the governing equation over each control volume, evaluate its face fluxes, enforce physical boundary conditions, assemble a sparse linear system, and verify the numerical solution against an exact solution. Every length, coordinate, field value and coefficient in the implementation is **nondimensional**.
+
+After completing this chapter, you should be able to:
+
+1. Define a control-volume mesh and distinguish face coordinates from cell-center coordinates.
+2. Calculate areas, volumes, center-to-center distances and wall-to-center distances on a non-uniform grid.
+3. Derive the discrete finite-volume balance from the divergence theorem.
+4. Derive interior and boundary diffusion conductances without assuming uniform spacing.
+5. Implement Dirichlet, Neumann and Robin boundary conditions with a consistent outward-normal convention.
+6. Assemble and solve a sparse matrix equation using Python.
+7. Test flux conservation, boundary conditions, error norms and grid convergence.
+8. Identify which components can be reused in the momentum and pressure-correction solvers in later chapters.
+
+::: {.callout-important}
+## Governing conventions
+We use the coordinate order **$[j,i]$** in NumPy, with $i$ increasing in $x$ and $j$ increasing in $y$. The letters $P,E,W,N,S$ refer to the current cell and its east, west, north and south neighbors. The outward unit normal always points **out of the current control volume**. All spatial coordinates and transport variables are nondimensional. Partial derivatives are always written explicitly, for example $\frac{\partial \phi}{\partial x}$.
+:::
+
+# 2.1 Computational domain and control-volume arrangement {#sec-ch2-domain}
+
+Consider a rectangle $\Omega=[0,L_x]\times[0,L_y]$, where $L_x$ and $L_y$ are **nondimensional** lengths. We divide $\Omega$ into $N_xN_y$ rectangular, non-overlapping control volumes. A cell $P=(i,j)$ is bounded by the vertical faces $x_{i-1/2}$, $x_{i+1/2}$ and the horizontal faces $y_{j-1/2}$, $y_{j+1/2}$. Its four neighbors are denoted $E,W,N,S$. At the domain boundary, a neighbor may not exist; the physical boundary condition replaces that neighbor's contribution.
+
+For an orthogonal Cartesian grid, the outward face normals are $\mathbf n_e=(1,0)$, $\mathbf n_w=(-1,0)$, $\mathbf n_n=(0,1)$, $\mathbf n_s=(0,-1)$. Consequently, the *outward* diffusive flux $-\Gamma\nabla\phi\cdot\mathbf n$ changes sign between opposite faces. Maintaining this sign convention is essential when assembling the right-hand side.
+
+A cell-centered method stores one unknown $\phi_{j,i}$ at each cell center. It does **not** require the physical field to be constant within the cell: the cell value represents the finite-volume degree of freedom, with face values/gradients reconstructed as needed. In the elementary two-point-flux approximation below, the unknown is treated as a cell-center value. We return to the distinction between point values and cell averages in the verification section.
+
+## Conservation across shared faces
+
+If a flux leaving $P$ through its east face is $q_e$, the same physical face is the west face of $E$, where its outward flux is $-q_e$. Using **one shared numerical face flux** therefore guarantees cancellation of interior contributions when the discrete equations are summed over all cells. Boundary fluxes and sources are all that remain. This is the defining conservative feature of FVM.
+
+# 2.2 Uniform and non-uniform Cartesian grids {#sec-ch2-grids}
+
+For a uniform mesh, $\Delta x_i=L_x/N_x$ and $\Delta y_j=L_y/N_y$. For a non-uniform mesh, cell widths vary and **all face positions must be stored explicitly**. We use a smooth hyperbolic-tangent stretching map to cluster faces near both walls:
+
+$$
+x_{k-1/2}=\frac{L_x}{2}\left[1+\frac{\tanh\left(a_x\left(2k/N_x-1\right)\right)}{\tanh(a_x)}\right],\qquad k=0,1,\ldots,N_x.
+$$
+
+The corresponding expression holds in $y$. Here $a_x>0$ controls the clustering; when $a_x=0$ we define the map by its continuous limit, $x_{k-1/2}=L_xk/N_x$. Larger $a_x$ produces smaller cells near the boundaries, but also larger adjacent-cell expansion ratios. Stretching is not a substitute for a grid-refinement study.
+
+```{python}
+#| label: lst-ch2-mesh
+#| caption: "Reusable nondimensional Cartesian mesh generator"
+import numpy as np
+import matplotlib.pyplot as plt
+from dataclasses import dataclass
+from scipy.sparse import lil_matrix
+from scipy.sparse.linalg import spsolve
+
+
+def stretched_faces(n, length=1.0, stretch=0.0):
+    if n < 2 or length <= 0 or stretch < 0:
+        raise ValueError("Require n >= 2, length > 0 and stretch >= 0")
+    s = np.linspace(0.0, 1.0, n + 1)
+    if np.isclose(stretch, 0.0):
+        return length * s
+    return 0.5 * length * (1.0 + np.tanh(stretch * (2*s-1))
+                           / np.tanh(stretch))
+
+
+@dataclass
+class Grid:
+    xf: np.ndarray
+    yf: np.ndarray
+
+    def __post_init__(self):
+        self.xf = np.asarray(self.xf, dtype=float)
+        self.yf = np.asarray(self.yf, dtype=float)
+        if np.any(np.diff(self.xf) <= 0) or np.any(np.diff(self.yf) <= 0):
+            raise ValueError("Face coordinates must increase strictly")
+        self.nx = len(self.xf) - 1
+        self.ny = len(self.yf) - 1
+        self.dx = np.diff(self.xf)
+        self.dy = np.diff(self.yf)
+        self.xc = (self.xf[:-1] + self.xf[1:]) / 2
+        self.yc = (self.yf[:-1] + self.yf[1:]) / 2
+        self.volume = self.dy[:, None] * self.dx[None, :]
+
+
+grid = Grid(stretched_faces(18, stretch=1.6),
+            stretched_faces(12, stretch=1.2))
+fig, ax = plt.subplots(figsize=(7, 4.5))
+for x in grid.xf:
+    ax.plot([x, x], [grid.yf[0], grid.yf[-1]], color="tab:blue", lw=0.7)
+for y in grid.yf:
+    ax.plot([grid.xf[0], grid.xf[-1]], [y, y], color="tab:blue", lw=0.7)
+ax.set(xlabel=r"$x$", ylabel=r"$y$", aspect="equal",
+       title="Nondimensional non-uniform Cartesian grid")
+plt.show()
+```
+
+::: {.callout-tip}
+## Mesh checks to perform before solving any PDE
+Verify that face coordinates increase strictly; all cell widths are positive; the sum of cell areas equals $L_xL_y$; and the ratio of neighboring cell widths remains reasonable. If a mesh generator fails these checks, **do not** proceed to matrix assembly.
+:::
+
+# 2.3 Cell centers, face locations, distances and areas {#sec-ch2-geometry}
+
+The center and width of cell $i$ in the $x$ direction are
+
+$$
+x_i=\frac{x_{i-1/2}+x_{i+1/2}}{2},\qquad
+\Delta x_i=x_{i+1/2}-x_{i-1/2}.
+$$
+
+Analogously, $y_j=(y_{j-1/2}+y_{j+1/2})/2$ and $\Delta y_j=y_{j+1/2}-y_{j-1/2}$. For unit depth in the third direction,
+
+$$
+V_P=\Delta x_i\Delta y_j,\quad
+A_e=A_w=\Delta y_j,\quad A_n=A_s=\Delta x_i.
+$$
+
+The center-to-center distance is **not** generally the width of cell $P$:
+
+$$
+d_{PE}=x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2},\qquad
+d_{PN}=y_{j+1}-y_j=\frac{\Delta y_j+\Delta y_{j+1}}{2}.
+$$
+
+At the west physical wall, $d_{Pw}=x_i-x_{i-1/2}=\Delta x_i/2$; at the east wall $d_{Pe}=x_{i+1/2}-x_i=\Delta x_i/2$. These **half-cell** distances are essential for boundary conductances. All these distances are nondimensional.
+
+## Hand calculation: three unequal cells
+
+Take vertical faces at $x=[0,0.1,0.4,1]$. Then $\Delta x=[0.1,0.3,0.6]$ and $x_c=[0.05,0.25,0.70]$. Between the first and second centers, $d_{PE}=0.20$, which is neither $0.1$ nor $0.3$. The west wall-to-center distance of the first cell is $0.05$. For a unit diffusion coefficient and unit face area, the interior conductance is $1/0.20=5$, while the west-wall conductance is $1/0.05=20$.
+
+```{python}
+xf_demo = np.array([0.0, 0.1, 0.4, 1.0])
+xc_demo = 0.5*(xf_demo[:-1] + xf_demo[1:])
+print("Widths:", np.diff(xf_demo))
+print("Centers:", xc_demo)
+print("Center distance:", xc_demo[1] - xc_demo[0])
+print("West wall distance:", xc_demo[0] - xf_demo[0])
+assert np.isclose(xc_demo[1]-xc_demo[0], 0.2)
+assert np.isclose(np.sum(grid.volume), 1.0)
+```
+
+## Interpolation at an internal face
+
+For a field varying linearly between neighboring centers $P$ and $E$, its face value is
+
+$$
+\phi_e=\frac{x_E-x_e}{x_E-x_P}\phi_P+
+\frac{x_e-x_P}{x_E-x_P}\phi_E.
+$$
+
+Equal averaging is appropriate only when the face lies halfway between the centers. Although our constant-coefficient diffusion solver needs gradients rather than interpolated values, this geometry-weighted formula will be crucial for convection in Chapter 3.
+
+# 2.4 Control-volume integration of the diffusion equation {#sec-ch2-integration}
+
+We solve the **nondimensional steady diffusion problem**
+
+$$
+-\nabla\cdot\left(\Gamma\nabla\phi\right)=s(x,y)
+\quad\text{in }\Omega,
+$$
+
+where $\Gamma>0$ is a nondimensional diffusion coefficient and $s$ is a nondimensional source. In Cartesian coordinates,
+
+$$
+-\frac{\partial}{\partial x}\left(\Gamma\frac{\partial\phi}{\partial x}\right)
+-\frac{\partial}{\partial y}\left(\Gamma\frac{\partial\phi}{\partial y}\right)=s.
+$$
+
+For the main worked solver we set $\Gamma=1$. Keeping $\Gamma$ in the derivation makes the numerical conductances easier to generalize.
+
+Integrate over a control volume $V_P$:
+
+$$
+-\int_{V_P}\nabla\cdot(\Gamma\nabla\phi)\,dV
+=\int_{V_P}s\,dV.
+$$
+
+By the divergence theorem,
+
+$$
+-\oint_{\partial V_P}\Gamma\nabla\phi\cdot\mathbf n\,dA
+=\int_{V_P}s\,dV.
+$$
+
+Define the outward diffusive flux on face $f$ by $q_f=-\Gamma_f(\nabla\phi)_f\cdot\mathbf n_f A_f$. The integrated balance is
+
+$$
+q_e+q_w+q_n+q_s=s_PV_P,
+$$
+
+where $s_PV_P$ approximates the source integral at the cell center. This is a midpoint quadrature approximation, not an exact equality for arbitrary source functions. For the manufactured example below, we can evaluate the source integral **exactly**, which helps isolate discretization errors.
+
+# 2.5 Approximation of diffusive fluxes {#sec-ch2-fluxes}
+
+For an interior east face, the two-point approximation is
+
+$$
+\left.\frac{\partial\phi}{\partial x}\right|_e
+\approx\frac{\phi_E-\phi_P}{x_E-x_P}.
+$$
+
+The outward east-face diffusive flux is therefore
+
+$$
+q_e=-\Gamma_eA_e\frac{\phi_E-\phi_P}{d_{PE}}
+=D_e(\phi_P-\phi_E),\qquad D_e=\frac{\Gamma_eA_e}{d_{PE}}.
+$$
+
+At the west face, the outward normal is $(-1,0)$, so
+
+$$
+q_w=\Gamma_wA_w\frac{\phi_P-\phi_W}{d_{WP}}
+=D_w(\phi_P-\phi_W).
+$$
+
+Likewise,
+
+$$
+q_n=D_n(\phi_P-\phi_N),\qquad q_s=D_s(\phi_P-\phi_S).
+$$
+
+These expressions use the **same outward-flux convention on all four faces**. The diffusion conductances are positive for $\Gamma>0$.
+
+For a discontinuous coefficient $\Gamma$ at an interface, continuity of flux through two half-cell resistances yields
+
+$$
+D_e=\frac{A_e}{\frac{x_e-x_P}{\Gamma_P}+\frac{x_E-x_e}{\Gamma_E}}.
+$$
+
+This resistance-weighted conductance is preferable to an unqualified arithmetic average. The complete Python implementation below uses $\Gamma=1$, so no interface averaging is needed.
+
+# 2.6 Derivation of finite-volume coefficients {#sec-ch2-coefficients}
+
+Substitute the four interior flux approximations into the balance:
+
+$$
+D_e(\phi_P-\phi_E)+D_w(\phi_P-\phi_W)
++D_n(\phi_P-\phi_N)+D_s(\phi_P-\phi_S)=s_PV_P.
+$$
+
+Collect the central unknown:
+
+$$
+a_P\phi_P=a_E\phi_E+a_W\phi_W+a_N\phi_N+a_S\phi_S+b_P,
+$$
+
+where
+
+$$
+a_E=D_e,\quad a_W=D_w,\quad a_N=D_n,\quad a_S=D_s,
+\qquad a_P=a_E+a_W+a_N+a_S,\quad b_P=s_PV_P.
+$$
+
+This formula applies to an interior cell before boundary contributions are added. In a matrix system $A\mathbf\phi=\mathbf b$, the diagonal is $A_{PP}=a_P$ and the neighbor entries are $A_{PE}=-a_E$, etc. Boundary conditions alter the diagonal and/or right-hand side, as shown next.
+
+::: {.callout-warning}
+## Two common mistakes
+1. Replacing $d_{PE}$ by $\Delta x_P$ on a non-uniform mesh changes the numerical diffusion operator.
+2. Treating a physical boundary as a missing interior neighbor without adding the required boundary contribution imposes an unintended zero-flux condition.
+:::
+
+# 2.7 Boundary-condition implementation {#sec-ch2-boundaries}
+
+## Dirichlet condition: prescribed field value
+
+At a boundary face $b$, suppose $\phi_b=g_b$ is known. The outward diffusive flux is approximated using the wall-to-center distance $d_{Pb}$:
+
+$$
+q_b=D_b(\phi_P-g_b),\qquad D_b=\frac{\Gamma_b A_b}{d_{Pb}}.
+$$
+
+In the matrix row, add $D_b$ to $A_{PP}$ and add $D_bg_b$ to $b_P$. **Do not create a nonexistent boundary-neighbor unknown.** For a uniform cell adjacent to a wall, $d_{Pb}=\Delta x_P/2$ or $\Delta y_P/2$.
+
+## Neumann condition: prescribed outward derivative or flux
+
+Suppose the prescribed outward normal derivative is
+
+$$
+\left.\frac{\partial\phi}{\partial n}\right|_b=g_{n,b}.
+$$
+
+The known outward diffusive flux is $q_b=-\Gamma_bA_bg_{n,b}$. Since the integrated balance is $\sum_f q_f=s_PV_P$, move this known boundary flux to the right-hand side: **add $-q_b=\Gamma_bA_bg_{n,b}$ to $b_P$**. No boundary conductance is added to the diagonal. In particular, $g_{n,b}=0$ contributes zero.
+
+A pure-Neumann problem has a constant nullspace and needs both a compatibility condition (net prescribed boundary flux equals the integrated source) and a reference value or zero-mean constraint. Our main example uses Dirichlet conditions on every side, so the matrix is nonsingular.
+
+## Robin condition: conduction and a boundary resistance
+
+For a boundary law written in a consistent outward-flux convention,
+
+$$
+q_b=hA_b(\phi_b-\phi_\infty),
+$$
+
+and the half-cell conduction relation $q_b=\Gamma A_b(\phi_P-\phi_b)/d_{Pb}$, eliminating $\phi_b$ gives
+
+$$
+q_b=D_{\mathrm{eff}}(\phi_P-\phi_\infty),\qquad
+D_{\mathrm{eff}}=\frac{A_b}{d_{Pb}/\Gamma+1/h}.
+$$
+
+Add $D_{\mathrm{eff}}$ to the diagonal and $D_{\mathrm{eff}}\phi_\infty$ to the right-hand side. This resistance-in-series derivation avoids guessing a ghost-cell value. The same structure will later appear in thermal boundary conditions.
+
+## Corner cells
+
+A corner control volume has **two boundary faces**. Apply each face condition independently. For example, at the southwest corner with prescribed west and south values, add both wall conductances to the diagonal and both $D_bg_b$ terms to the right-hand side. No special diagonal-neighbor term is needed on an orthogonal five-point stencil.
+
+# 2.8 Assembly of algebraic equations {#sec-ch2-assembly}
+
+Let $\phi_{j,i}$ be stored in an array with shape $(N_y,N_x)$. Map the two-dimensional index to a one-dimensional matrix row:
+
+$$
+k=jN_x+i,\qquad 0\le i<N_x,\quad 0\le j<N_y.
+$$
+
+This is NumPy's default row-major flattening convention. Each row receives one diagonal entry and up to four off-diagonal entries. An internal face adds a symmetric two-cell contribution to the matrix: $+D$ to both diagonals and $-D$ to both cross-couplings. This is a useful alternative to writing separate directional stencils and makes shared-face conservation explicit.
+
+For a cell $P$, the assembled row is
+
+$$
+A_{PP}\phi_P+A_{PE}\phi_E+A_{PW}\phi_W+A_{PN}\phi_N+A_{PS}\phi_S=b_P.
+$$
+
+With positive diffusion coefficients and at least one Dirichlet boundary segment, the resulting orthogonal-grid diffusion matrix is symmetric positive definite for the discretization used here. It is also sparse: only a small number of entries are nonzero in each row.
+
+## Worked coefficient example
+
+For a cell with $\Delta x_P=0.2$, $\Delta y_P=0.1$, east-neighbor width $0.3$, north-neighbor height $0.15$, and $\Gamma=1$, the east conductance is $D_e=0.1/[(0.2+0.3)/2]=0.4$ and the north conductance is $D_n=0.2/[(0.1+0.15)/2]=1.6$. The different face areas and center distances explain why horizontal and vertical coefficients need not be equal.
+
+# 2.9 Sparse matrices and numerical solution {#sec-ch2-sparse}
+
+A dense matrix for a $100\times100$ mesh would contain $10^8$ entries even though each row contains at most five nonzeros. A sparse representation stores only the entries that are needed. SciPy's `lil_matrix` is convenient for incremental assembly; converting to compressed sparse row (CSR) format supports efficient algebra and linear solves. We use `spsolve` for a transparent reference implementation. Larger CFD solvers commonly use Krylov or multigrid methods, but those are not prerequisites for understanding FVM coefficient assembly.
+
+**Residual and error are different:** the algebraic residual is $\mathbf r=\mathbf b-A\mathbf\phi$, while the discretization error compares the computed solution with the exact continuum solution. A tiny linear-system residual does **not** imply that the grid is fine enough.
+
+# 2.10 Complete Python implementation of a 2D diffusion solver {#sec-ch2-python}
+
+We choose a manufactured exact solution with zero Dirichlet values on the entire boundary:
+
+$$
+\phi_{\mathrm{exact}}(x,y)=\sin(\pi x)\sin(\pi y),\qquad (x,y)\in[0,1]^2.
+$$
+
+With $\Gamma=1$ and $-\nabla^2\phi=s$, the corresponding source is
+
+$$
+s(x,y)=2\pi^2\sin(\pi x)\sin(\pi y).
+$$
+
+This is a useful verification problem because the exact solution and its source are known everywhere, and the solution varies in both spatial directions. For this particular manufactured solution, the **exact source integral** is available:
+
+$$
+\int_{x_w}^{x_e}\int_{y_s}^{y_n}s(x,y)\,dy\,dx
+=2\left[\cos(\pi x_w)-\cos(\pi x_e)\right]
+\left[\cos(\pi y_s)-\cos(\pi y_n)\right].
+$$
+
+For the main grid-convergence test we deliberately use the **cell-center midpoint approximation** $s_PV_P$ rather than the exact integral. This avoids a special cancellation between the exact source integral and the discrete sine eigenfunction on a uniform mesh that would otherwise make the numerical solution appear exact to roundoff for this particular test, masking truncation error. The exact integral remains useful for an independent conservation experiment.
+
+## Assemble the system by shared faces
+
+```{python}
+#| label: lst-ch2-assembly
+#| caption: "Complete sparse assembly for the nondimensional 2D diffusion equation"
+
+def exact_phi(x, y):
+    return np.sin(np.pi*x)*np.sin(np.pi*y)
+
+
+def exact_source_integral(g):
+    ix = np.cos(np.pi*g.xf[:-1]) - np.cos(np.pi*g.xf[1:])
+    iy = np.cos(np.pi*g.yf[:-1]) - np.cos(np.pi*g.yf[1:])
+    return 2.0 * iy[:, None] * ix[None, :]
+
+
+def midpoint_source_integral(g):
+    X, Y = np.meshgrid(g.xc, g.yc)
+    return 2.0*np.pi**2*exact_phi(X, Y)*g.volume
+
+
+def assemble_diffusion(g, gamma=1.0, source_integral=None,
+                       dirichlet=None):
+    """Solve -div(gamma grad(phi)) = s on a cell-centered grid.
+
+    All coordinates, fields and coefficients are nondimensional.
+    dirichlet is a dict with west/east/south/north callables.
+    """
+    if gamma <= 0:
+        raise ValueError("gamma must be positive")
+    if dirichlet is None:
+        dirichlet = {side: (lambda z: 0.0)
+                     for side in ("west", "east", "south", "north")}
+    if set(dirichlet) != {"west", "east", "south", "north"}:
+        raise ValueError("Specify all four Dirichlet boundary functions")
+    nx, ny = g.nx, g.ny
+    A = lil_matrix((nx*ny, nx*ny), dtype=float)
+    b = np.zeros(nx*ny)
+    if source_integral is not None:
+        src = np.asarray(source_integral(g), dtype=float)
+        if src.shape != (ny, nx):
+            raise ValueError("source_integral must return shape (ny,nx)")
+        b[:] = src.ravel()
+
+    def idx(j, i):
+        return j*nx + i
+
+    # Every vertical internal face is visited exactly once.
+    for j in range(ny):
+        for i in range(nx-1):
+            p, e = idx(j, i), idx(j, i+1)
+            D = gamma*g.dy[j]/(g.xc[i+1]-g.xc[i])
+            A[p, p] += D
+            A[e, e] += D
+            A[p, e] -= D
+            A[e, p] -= D
+
+    # Every horizontal internal face is visited exactly once.
+    for j in range(ny-1):
+        for i in range(nx):
+            p, n = idx(j, i), idx(j+1, i)
+            D = gamma*g.dx[i]/(g.yc[j+1]-g.yc[j])
+            A[p, p] += D
+            A[n, n] += D
+            A[p, n] -= D
+            A[n, p] -= D
+
+    # Physical boundary faces: wall-to-center distances.
+    for j in range(ny):
+        west = idx(j, 0)
+        east = idx(j, nx-1)
+        Dw = gamma*g.dy[j]/(g.xc[0]-g.xf[0])
+        De = gamma*g.dy[j]/(g.xf[-1]-g.xc[-1])
+        A[west, west] += Dw
+        A[east, east] += De
+        b[west] += Dw*dirichlet["west"](g.yc[j])
+        b[east] += De*dirichlet["east"](g.yc[j])
+    for i in range(nx):
+        south = idx(0, i)
+        north = idx(ny-1, i)
+        Ds = gamma*g.dx[i]/(g.yc[0]-g.yf[0])
+        Dn = gamma*g.dx[i]/(g.yf[-1]-g.yc[-1])
+        A[south, south] += Ds
+        A[north, north] += Dn
+        b[south] += Ds*dirichlet["south"](g.xc[i])
+        b[north] += Dn*dirichlet["north"](g.xc[i])
+    return A.tocsr(), b
+
+
+def solve_diffusion(nx=32, ny=32, stretch=1.0):
+    g = Grid(stretched_faces(nx, stretch=stretch),
+             stretched_faces(ny, stretch=stretch))
+    A, b = assemble_diffusion(g, source_integral=midpoint_source_integral)
+    solution = spsolve(A, b).reshape(ny, nx)
+    X, Y = np.meshgrid(g.xc, g.yc)
+    reference = exact_phi(X, Y)
+    error = solution-reference
+    residual = b-A@solution.ravel()
+    metrics = {
+        "max_error": float(np.max(np.abs(error))),
+        "rms_error": float(np.sqrt(np.mean(error**2))),
+        "max_residual": float(np.max(np.abs(residual))),
+    }
+    return g, solution, reference, A, b, metrics
+
+
+g, phi, phi_ref, A, b, metrics = solve_diffusion(32, 32, 1.0)
+print("Matrix shape:", A.shape, "nonzeros:", A.nnz)
+print("Error and residual metrics:", metrics)
+assert np.all(np.isfinite(phi))
+assert metrics["max_residual"] < 1e-9
+```
+
+## Plot the numerical solution and error
+
+```{python}
+#| label: fig-ch2-solution
+#| fig-cap: "Numerical solution of the nondimensional 2D diffusion problem."
+X, Y = np.meshgrid(g.xc, g.yc)
+fig, ax = plt.subplots(figsize=(6.2, 4.8))
+contour = ax.contourf(X, Y, phi, levels=24)
+fig.colorbar(contour, ax=ax, label=r"$\phi$")
+ax.set(xlabel=r"$x$", ylabel=r"$y$", aspect="equal",
+       title="2D finite-volume diffusion solution")
+plt.show()
+```
+
+```{python}
+#| label: fig-ch2-error
+#| fig-cap: "Pointwise difference between numerical cell-center values and the exact solution."
+fig, ax = plt.subplots(figsize=(6.2, 4.8))
+contour = ax.contourf(X, Y, phi-phi_ref, levels=24)
+fig.colorbar(contour, ax=ax, label=r"$\phi_h-\phi_{exact}$")
+ax.set(xlabel=r"$x$", ylabel=r"$y$", aspect="equal",
+       title="Discretization error")
+plt.show()
+```
+
+## Verify global conservation
+
+Summing all assembled cell balances cancels every interior face contribution. The total outward boundary flux must equal the total integrated source. Because all boundary values are zero in this example, the total outward flux is the sum of $D_b\phi_P$ over the four sides.
+
+```{python}
+def total_outward_boundary_flux(g, phi, gamma=1.0):
+    flux = 0.0
+    for j in range(g.ny):
+        flux += gamma*g.dy[j]*phi[j, 0]/(g.xc[0]-g.xf[0])
+        flux += gamma*g.dy[j]*phi[j, -1]/(g.xf[-1]-g.xc[-1])
+    for i in range(g.nx):
+        flux += gamma*g.dx[i]*phi[0, i]/(g.yc[0]-g.yf[0])
+        flux += gamma*g.dx[i]*phi[-1, i]/(g.yf[-1]-g.yc[-1])
+    return flux
+
+outward = total_outward_boundary_flux(g, phi)
+source_total = float(np.sum(midpoint_source_integral(g)))
+print("Boundary outward flux:", outward)
+print("Integrated source:", source_total)
+print("Global balance error:", outward-source_total)
+assert np.isclose(outward, source_total, atol=1e-9)
+```
+
+## Perform a grid-refinement study
+
+A numerical solver should be tested on several grids. Below, the source is integrated by midpoint quadrature, so the observed error includes source quadrature, face-gradient and boundary-closure errors. For a general strongly stretched grid, the convergence behavior depends on mesh smoothness; do not assume a universal observed order from a single mesh pair.
+
+```{python}
+#| label: fig-ch2-refinement
+#| fig-cap: "Maximum pointwise error versus nominal grid spacing for uniform and stretched meshes."
+results = {}
+for stretch in (0.0, 1.2):
+    sizes, errors = [], []
+    for n in (8, 16, 32, 64):
+        _, _, _, _, _, info = solve_diffusion(n, n, stretch)
+        sizes.append(1.0/n)
+        errors.append(info["max_error"])
+    results[stretch] = (np.array(sizes), np.array(errors))
+    rates = np.log(np.array(errors[:-1])/np.array(errors[1:]))/np.log(2)
+    print(f"stretch={stretch}: errors={errors}; rates={rates}")
+
+fig, ax = plt.subplots()
+for stretch, (h, e) in results.items():
+    ax.loglog(h, e, "o-", label=f"stretch={stretch}")
+ax.set(xlabel=r"Nominal spacing $1/N$", ylabel="Maximum absolute error",
+       title="Grid refinement")
+ax.grid(True, which="both", alpha=0.25)
+ax.legend()
+plt.show()
+```
+
+::: {.callout-note}
+## What does the error comparison mean?
+The computed unknowns are treated as values at cell centers. The manufactured exact solution is evaluated at the same centers, so the plotted error is a **pointwise cell-center comparison**. If a different solver defines its unknowns as exact cell averages, compare with exact cell averages instead. The two interpretations should not be silently interchanged when assessing formal accuracy.
+:::
+
+## Additional boundary-condition verification: a linear field
+
+For the source-free equation with $\phi(0,y)=0$, $\phi(1,y)=1$ and zero outward derivative on the north and south walls, the exact solution is $\phi=x$. This test exercises **both Dirichlet and Neumann boundaries**. The following small modification of the assembly is intentionally shown explicitly rather than hidden behind a generic boundary-condition framework.
+
+```{python}
+# Mixed boundary test: build the same interior operator using the
+# four-Dirichlet assembler, then remove the north/south Dirichlet
+# conductances (zero Neumann means no face contribution).
+g2 = Grid(stretched_faces(20, stretch=1.5),
+          stretched_faces(15, stretch=1.1))
+A2, b2 = assemble_diffusion(
+    g2,
+    dirichlet={"west": lambda y: 0.0,
+               "east": lambda y: 1.0,
+               "south": lambda x: 0.0,
+               "north": lambda x: 0.0})
+A2 = A2.tolil()
+for i in range(g2.nx):
+    south = i
+    north = (g2.ny-1)*g2.nx+i
+    Ds = g2.dx[i]/(g2.yc[0]-g2.yf[0])
+    Dn = g2.dx[i]/(g2.yf[-1]-g2.yc[-1])
+    A2[south, south] -= Ds
+    A2[north, north] -= Dn
+phi2 = spsolve(A2.tocsr(), b2).reshape(g2.ny, g2.nx)
+expected2 = np.broadcast_to(g2.xc, phi2.shape)
+print("Maximum linear-field error:", np.max(np.abs(phi2-expected2)))
+assert np.max(np.abs(phi2-expected2)) < 1e-10
+```
+
+The mixed-boundary test demonstrates that a correct two-point diffusion discretization reproduces a linear field on an orthogonal stretched grid to linear-solver precision. It does not, by itself, verify arbitrary Robin data or variable diffusion coefficients; those are suggested exercises.
+
+# Solver-development checklist {#sec-ch2-checklist}
+
+Before using this code as the foundation for a momentum solver, verify the following:
+
+- [ ] The grid coordinates and unknowns are nondimensional.
+- [ ] The sum of all control-volume areas equals the domain area.
+- [ ] Every internal face is represented once and has equal/opposite flux contributions.
+- [ ] Wall-to-center distances are used at physical boundaries.
+- [ ] Boundary and corner cells receive all required face contributions.
+- [ ] The matrix contains finite entries and the linear-system residual is small.
+- [ ] The computed solution satisfies a global flux/source balance.
+- [ ] Grid refinement reduces the solution error on the chosen verification problem.
+- [ ] A linear exact solution is recovered on a stretched grid.
+
+# Student exercises {#sec-ch2-exercises}
+
+**Exercise 1 — Geometry audit.** Construct a $5\times4$ non-uniform mesh by specifying face coordinates manually. Print $V_P$, $A_e$, $d_{PE}$ and $d_{PN}$ for selected cells. Show why replacing center distances by cell widths is incorrect.
+
+**Exercise 2 — Manual matrix assembly.** Derive the full $4\times4$ matrix for a $2\times2$ rectangular mesh with zero Dirichlet conditions and $\Gamma=1$. Explain the signs of diagonal and off-diagonal entries.
+
+**Exercise 3 — Variable diffusion.** Let $\Gamma$ be piecewise constant with an interface aligned to a mesh face. Implement resistance-weighted conductances and verify continuity of normal flux.
+
+**Exercise 4 — Nonzero Dirichlet values.** Solve the source-free problem with $\phi(0,y)=0$, $\phi(1,y)=1$, and $\phi(x,0)=\phi(x,1)=x$. Verify the exact solution $\phi=x$.
+
+**Exercise 5 — Neumann boundary.** Replace the top boundary with a prescribed nonzero outward derivative. Derive the corresponding right-hand-side contribution and test it with a manufactured solution.
+
+**Exercise 6 — Robin boundary.** Implement a Robin law on the east boundary using the resistance-in-series coefficient. Verify the limit as $h\to\infty$ and as $h\to0^+$.
+
+**Exercise 7 — Matrix diagnostics.** Check numerical symmetry of $A$, compare sparse and dense storage estimates, and investigate the effect of mesh refinement on the condition number for small grids.
+
+**Exercise 8 — Grid convergence.** Run $N=8,16,32,64,128$ for uniform and stretched meshes. Calculate observed rates using successive maximum errors and discuss whether the rates approach two.
+
+**Exercise 9 — Debugging challenge.** Intentionally replace $d_{PE}$ with $\Delta x_P$ in the interior conductance. Compare global conservation, linear-field reproduction and manufactured-solution error. Explain which properties fail and why.
+

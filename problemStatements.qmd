@@ -1,0 +1,189 @@
+---
+title: "Two Problem Statements"
+subtitle: "2D finite-volume hydrodynamics and wake-induced magnetic fields"
+format:
+  html:
+    toc: false
+    toc-location: left
+    toc-depth: 2
+    code-fold: true
+    code-tools: true
+    number-sections: false
+    theme: cosmo
+    css: styles.css
+    page-layout: full
+  pdf:
+    toc: false
+    geometry: [margin=13mm]
+    fontsize: 9pt
+execute:
+  echo: false
+---
+
+**Common goal.** Each group independently develops a Python finite-volume solver from scratch. Both investigate idealized seawater wakes and their induced magnetic signatures. **The 2D flow model is a first-stage approximation; realistic finite-span magnetic signatures require a 3D current-closure model.**
+
+::: {.columns}
+::: {.column width="50%" style="background-color:#eef5ff; padding:1.25rem; border-radius:10px;"}
+### Group 1 — Square prism
+
+![Schematic (not to scale): grid-aligned square cylinder and downstream observation points.](square_schematic.svg){width="100%"}
+
+**Research question.** Can vortex-shedding frequency be identified from the wake-induced magnetic-field signal?
+
+**Geometry and flow**
+
+- Square section: streamwise length $L=D$, cross-stream height $D$.
+- Inflow $U_\infty$ along $+x$; $Re=50,100,150,200$.
+- Domain: $-10D\le x\le25D$, $-10D\le y\le10D$; check domain independence.
+
+**Hydrodynamic boundary conditions**
+
+- Inlet: $u=1$, $v=0$ (nondimensional).
+- Square walls: $u=v=0$ (no slip).
+- Outlet: reference pressure $p=0$ and zero normal gradients of velocity (test for reflections).
+- Top/bottom: far-field $u=1,v=0$; verify boundary-distance independence.
+
+**Specific analyses**
+
+- Vortex shedding: $C_D(t)$, $C_L(t)$, $St$, $\omega_z$.
+- Magnetic signal: $\mathbf b(t)$, spectra, coherence with lift, spatial attenuation.
+- Compare several downstream and lateral probe positions.
+
+**Validation**
+
+- Poiseuille flow; lid-driven cavity; published square-cylinder $C_D$ and $St$.
+- Grid/time-step convergence and mass conservation.
+
+:::
+::: {.column width="50%" style="background-color:#fff4e8; padding:1.25rem; border-radius:10px;"}
+### Group 2 — Rectangular prism
+
+![Schematic (not to scale): grid-aligned rectangular prism and downstream observation points.](rectangle_schematic.svg){width="100%"}
+
+**Research question.** How does streamwise aspect ratio alter wake dynamics and the resulting magnetic signatures?
+
+**Geometry and flow**
+
+- Rectangle: streamwise length $L=aD$, cross-stream height $D$.
+- Aspect ratios $a=1.5,2,3$; $Re=100,150,200$ (refine after pilot tests).
+- Domain: $-10D\le x\le25D$, $-10D\le y\le10D$; check domain independence.
+
+**Hydrodynamic boundary conditions**
+
+- Inlet: $u=1$, $v=0$ (nondimensional).
+- Rectangle walls: $u=v=0$ (no slip).
+- Outlet: reference pressure $p=0$ and zero normal gradients of velocity (test for reflections).
+- Top/bottom: far-field $u=1,v=0$; verify boundary-distance independence.
+
+**Specific analyses**
+
+- Changes in separation, possible side-face reattachment, $C_D$, $C_L$, $St$.
+- Changes in magnetic amplitude, spectral peaks and probe sensitivity with $a$.
+- Keep $D$, $Re$, and electromagnetic assumptions consistent between cases.
+
+**Validation**
+
+- Same common benchmarks; published rectangular/cylinder wake data.
+- Grid/time-step convergence and mass conservation for each aspect ratio.
+
+:::
+:::
+
+## Common fluid properties and imposed field
+
+| Property (representative constant seawater) | Value | Property | Value |
+|:--|:--|:--|:--|
+| Density $\rho$ | $1025\,\mathrm{kg/m^3}$ | Dynamic viscosity $\mu$ | $1.08\times10^{-3}\,\mathrm{Pa\,s}$ |
+| Kinematic viscosity $\nu=\mu/\rho$ | $1.054\times10^{-6}\,\mathrm{m^2/s}$ | Electrical conductivity $\sigma$ | $4\,\mathrm{S/m}$ |
+| Magnetic permeability $\mu_m$ | $4\pi\times10^{-7}\,\mathrm{H/m}$ | Geomagnetic field $B_0$ | $50\,\mu\mathrm T$ |
+
+**Scaling:** $x,y$ by $D$; $t$ by $D/U_\infty$; $u,v$ by $U_\infty$; $p$ by $\rho U_\infty^2$. Here $Re=U_\infty D/\nu$, $Rm=\mu_m\sigma U_\infty D\ll1$. The equations below use **nondimensional** variables.
+
+## Common governing equations
+
+::: {.columns}
+::: {.column width="50%"}
+**Incompressible flow**
+
+$$
+\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0.
+$$
+
+$$
+\begin{aligned}
+\frac{\partial u}{\partial t}+\frac{\partial(u^2)}{\partial x}
++\frac{\partial(uv)}{\partial y}
+&=-\frac{\partial p}{\partial x}
++\frac{1}{Re}\nabla_{2D}^2u,\\
+\frac{\partial v}{\partial t}+\frac{\partial(uv)}{\partial x}
++\frac{\partial(v^2)}{\partial y}
+&=-\frac{\partial p}{\partial y}
++\frac{1}{Re}\nabla_{2D}^2v.
+\end{aligned}
+$$
+
+$$
+\omega_z=\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y},
+\qquad St=\frac{f_sD}{U_\infty}.
+$$
+
+**Numerics:** nonuniform Cartesian, grid-aligned obstacle; staggered finite volumes; conservative fluxes; second-order central diffusion; projection method; verified time integration and convection scheme.
+
+:::
+::: {.column width="50%"}
+**Electric currents and induced magnetic field**
+
+Let $\mathbf e_B=\mathbf B_0/B_0$, $\mathbf u=(u,v,0)$, $\mathbf j=\mathbf J/(\sigma U_\infty B_0)$, and $\phi=\Phi/(U_\infty B_0D)$:
+
+$$
+\mathbf j=-\nabla\phi+\mathbf u\times\mathbf e_B,
+\qquad \nabla\cdot\mathbf j=0,
+$$
+
+$$
+\nabla^2\phi=\nabla\cdot(\mathbf u\times\mathbf e_B).
+$$
+
+With $\mathbf B=\mathbf B_0+\mathbf b$ and $\boldsymbol\beta=\mathbf b/(RmB_0)$:
+
+$$
+\nabla\times\boldsymbol\beta=\mathbf j,
+\qquad \nabla\cdot\boldsymbol\beta=0.
+$$
+
+For a **physically closed 3D current distribution**, the dimensional field can be reconstructed using
+
+$$
+\mathbf b(\mathbf r)=\frac{\mu_m}{4\pi}\int_V
+\frac{\mathbf J(\mathbf r')\times(\mathbf r-\mathbf r')}
+{|\mathbf r-\mathbf r'|^3}\,\mathrm dV'.
+$$
+
+**Electrical BCs:** insulating obstacle $\mathbf n\cdot\mathbf j=0$; open-domain potential/current conditions and magnetic far-field decay must be specified and tested. A planar velocity field alone does **not** uniquely establish finite-span current closure or quantitative far-field $\mathbf b$.
+
+:::
+:::
+
+:::{
+::: {.callout-important}
+
+## Minimum deliverables 
+
+- **Both groups:** independent Python code; diffusion/Poiseuille/cavity tests; benchmark wake; mesh and time-step independence; velocity plots.
+
+- **Electromagnetics:** independently verified potential/current solver, documented field orientation and closure model; induced-field maps, time series and spectra. Do **not** interpret an unclosed 2D model as a validated submarine-detection prediction.
+
+- **Research:** Publication requires novelty beyond solver development and benchmark replication. Explore all possible directions to publish your works.
+
+- Expansion to 3D is **not** required in the first stage itself (but may be pursued if time permits). A 3D current-closure model is needed for realistic submarine-detection predictions. So that will be the subject of the consecutive work for both groups.  
+
+:::
+}
+
+### References
+
+1. Sohankar, A., Norberg, C., & Davidson, L. (1998). *Low-Reynolds-number flow around a square cylinder at incidence*. **International Journal for Numerical Methods in Fluids**. [DOI](https://doi.org/10.1002/(SICI)1097-0363(19980115)26:1%3C39::AID-FLD623%3E3.0.CO;2-P).
+
+2. Sohankar, A. (2012). *A numerical investigation of the flow over a pair of identical square cylinders in a tandem arrangement*. **International Journal for Numerical Methods in Fluids**. [DOI](https://doi.org/10.1002/fld.2739). *(Additional numerical-method reference; not a direct rectangular-cylinder benchmark.)*
+
+3. Huang, B., et al. (2024). *Far-field characteristics and evolutions of electromagnetic field induced by the wake of underwater vehicles*. **Applied Ocean Research**, 145, 103933. [DOI](https://doi.org/10.1016/j.apor.2024.103933).
