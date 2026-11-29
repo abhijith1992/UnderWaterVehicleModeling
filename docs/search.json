@@ -1,0 +1,541 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Modeling of Underwater Marine Vehicles",
+    "section": "",
+    "text": "0.1 Undergraduate Research Projects\nWelcome to the CFD solver development research projects.\nThe objective is to develop finite-volume solvers from scratch using Python to investigate wake-induced magnetic fields in electrically conducting seawater.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#undergraduate-research-projects",
+    "href": "index.html#undergraduate-research-projects",
+    "title": "Modeling of Underwater Marine Vehicles",
+    "section": "",
+    "text": "0.1.1 Research Groups\n\nGroup 1: Wake-induced magnetic fields behind a square cylinder.\nGroup 2: Influence of rectangular-cylinder aspect ratio on wake-induced magnetic fields.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#project-details",
+    "href": "index.html#project-details",
+    "title": "Modeling of Underwater Marine Vehicles",
+    "section": "0.2 Project Details",
+    "text": "0.2 Project Details\nView the Research Problem Statements",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#numerical-methodology",
+    "href": "index.html#numerical-methodology",
+    "title": "Modeling of Underwater Marine Vehicles",
+    "section": "0.3 Numerical Methodology",
+    "text": "0.3 Numerical Methodology\n\nFinite-volume method\nNonuniform Cartesian grids\nIncompressible Navier–Stokes equations\nElectromagnetic induction equations\nPython implementation",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>CFD Solver Development Projects</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html",
+    "href": "chapter1.html",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "",
+    "text": "From a physical fluid to a mathematical model\nThe intention of this chapter is to provide a review of the mathematical, physical and numerical concepts that will be used in later chapters. The reader should be able to answer the following questions after reading this chapter:\n(Please refer a standard textbook for more details on the topics covered in this chapter. The contents may contain some mistakes, so please verify the contents with standard textbooks. Also kindly inform the author if you find any mistakes in the contents. Notes prepared from the NPTEL course titled “Computational Fluid Dynamics using Finite Volume Method”, Prof. Kameswararao Anupindi, IIT Madras.)",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#what-is-computational-fluid-dynamics",
+    "href": "chapter1.html#what-is-computational-fluid-dynamics",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "What is computational fluid dynamics?",
+    "text": "What is computational fluid dynamics?\nComputational fluid dynamics (CFD) replaces a continuum flow problem with a finite collection of algebraic equations. The process involves four distinct models:\n\nPhysical model: the actual fluid, its properties and the flow domain.\nMathematical model: differential equations, boundary conditions and initial conditions.\nDiscrete model: finite-volume control volumes, face fluxes, and algebraic equations.\nComputational model: a computer program that implements the discrete model and produces a solution.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#continuum-hypothesis-and-fluid-properties",
+    "href": "chapter1.html#continuum-hypothesis-and-fluid-properties",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Continuum hypothesis and fluid properties",
+    "text": "Continuum hypothesis and fluid properties\nAt the scale of the intended simulation, assume fluid properties vary smoothly over space and time. Density \\(\\rho\\) has units \\(\\mathrm{kg\\,m^{-3}}\\), dynamic viscosity \\(\\mu\\) has units \\(\\mathrm{Pa\\,s}\\), and kinematic viscosity \\(\\nu=\\mu/\\rho\\) has units \\(\\mathrm{m^2\\,s^{-1}}\\). A Newtonian fluid has viscous stress linearly related to the local rate of deformation. A constant-density incompressible model assumes \\(\\rho\\) is spatially and temporally constant; this is the model used for our laminar incompressible solver.\nA flow can be unsteady while remaining incompressible. Conversely, incompressibility is not the same as setting every velocity derivative to zero: it imposes a particular sum of derivatives.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#eulerian-and-lagrangian-descriptions",
+    "href": "chapter1.html#eulerian-and-lagrangian-descriptions",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Eulerian and Lagrangian descriptions",
+    "text": "Eulerian and Lagrangian descriptions\nThe Lagrangian description follows a moving fluid particle. The Eulerian description observes the velocity field \\(\\tilde{\\mathbf u}(\\tilde{\\mathbf x},\\tilde t)\\) at fixed spatial positions. A finite-volume solver generally uses the Eulerian description: the mesh is fixed and fluid passes through its faces.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#scalars-vectors-and-second-order-tensors",
+    "href": "chapter1.html#scalars-vectors-and-second-order-tensors",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Scalars, vectors and second-order tensors",
+    "text": "Scalars, vectors and second-order tensors\nPressure is a scalar; velocity is a vector \\(\\tilde{\\mathbf u}=\\tilde u\\mathbf i_x+\\tilde v\\mathbf i_y+\\tilde w\\mathbf i_z\\). Stress is a second-order tensor, represented by a \\(3\\times3\\) matrix. Its component \\(\\tilde\\sigma_{ij}\\) is the \\(i\\)-component of traction on a surface whose outward normal is in direction \\(j\\).",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#gradient-divergence-and-laplacian",
+    "href": "chapter1.html#gradient-divergence-and-laplacian",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Gradient, divergence and Laplacian",
+    "text": "Gradient, divergence and Laplacian\nFor a scalar \\(\\phi\\),\n\\[\n\\nabla\\phi=\\mathbf i_x\\frac{\\partial\\phi}{\\partial x}+\\mathbf i_y\\frac{\\partial\\phi}{\\partial y}+\\mathbf i_z\\frac{\\partial\\phi}{\\partial z}.\n\\]\nFor a velocity field,\n\\[\n\\nabla\\cdot\\mathbf u=\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}+\\frac{\\partial w}{\\partial z}.\n\\]\nFor a scalar,\n\\[\n\\nabla^2\\phi=\\frac{\\partial^2\\phi}{\\partial x^2}+\\frac{\\partial^2\\phi}{\\partial y^2}+\\frac{\\partial^2\\phi}{\\partial z^2}.\n\\]",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#curl-and-vorticity",
+    "href": "chapter1.html#curl-and-vorticity",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Curl and vorticity",
+    "text": "Curl and vorticity\nVorticity is \\(\\mathbf \\omega=\\nabla\\times\\mathbf u\\). For two-dimensional motion, its out-of-plane component is\n\\[\n\\omega_z=\\frac{\\partial v}{\\partial x}-\\frac{\\partial u}{\\partial y}.\n\\]\nVorticity is useful when interpreting recirculation in the lid-driven cavity, but it is not a substitute for satisfying momentum and continuity.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#product-rule-and-divergence-theorem",
+    "href": "chapter1.html#product-rule-and-divergence-theorem",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Product rule and divergence theorem",
+    "text": "Product rule and divergence theorem\nFor scalar \\(\\phi\\) and vector \\(\\mathbf a\\),\n\\[\n\\nabla\\cdot(\\phi\\mathbf a)=\\mathbf a\\cdot\\nabla\\phi+\\phi\\nabla\\cdot\\mathbf a.\n\\]\n\n\n\n\n\n\nImportantGauss Divergence Theorem\n\n\n\nThe divergence theorem converts a volume integral to the outward flux through its boundary:\n\\[\n\\int_V\\nabla\\cdot\\mathbf a\\,dV=\\int_{\\partial V}\\mathbf a\\cdot\\mathbf n\\,dA.\n\\]\nThis identity is the mathematical foundation of finite-volume discretization: volume change is balanced by flux through faces.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#example-steady-accelerating-flow",
+    "href": "chapter1.html#example-steady-accelerating-flow",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Example: steady accelerating flow",
+    "text": "Example: steady accelerating flow\nLet \\(u=x\\), \\(v=0\\) in nondimensional coordinates. Then \\(\\frac{\\partial u}{\\partial t}=0\\) but \\(u\\frac{\\partial u}{\\partial x}=x\\). A particle accelerates as it moves through a spatially varying velocity field. This illustrative field is not incompressible because \\(\\nabla\\cdot\\mathbf u=1\\).",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#extensive-and-intensive-properties",
+    "href": "chapter1.html#extensive-and-intensive-properties",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Extensive and intensive properties",
+    "text": "Extensive and intensive properties\nAn extensive quantity \\(B\\) is associated with the total material in a system. Its corresponding specific property is \\(b=B/m\\). For example, mass has \\(b=1\\); linear momentum has \\(b=\\tilde{\\mathbf u}\\).",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#reynolds-transport-theorem",
+    "href": "chapter1.html#reynolds-transport-theorem",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Reynolds transport theorem",
+    "text": "Reynolds transport theorem\nFor a fixed control volume \\(V\\) with outward unit normal \\(\\mathbf n\\), the Reynolds transport theorem states\n\\[\n\\frac{dB_{\\mathrm{system}}}{d\\tilde t}=\\frac{\\partial}{\\partial\\tilde t}\\int_V\\rho b\\,dV+\\int_{\\partial V}\\rho b(\\tilde{\\mathbf u}\\cdot\\mathbf n)\\,dA.\n\\]\nThe first term measures accumulation inside the fixed volume. The second is net outward transport across its boundary. An outward normal velocity contributes positively; inward flow contributes negatively. This sign convention must be preserved in every finite-volume equation.\nFor a moving or deforming control volume, replace \\(\\tilde{\\mathbf u}\\) in the flux term by the relative velocity \\(\\tilde{\\mathbf u}-\\tilde{\\mathbf u}_{CV}\\); but we will try to limit to cases involving \\(\\tilde{\\mathbf u}_{CV}=0\\).",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#newtons-second-law-for-a-fluid-system",
+    "href": "chapter1.html#newtons-second-law-for-a-fluid-system",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Newton’s second law for a fluid system",
+    "text": "Newton’s second law for a fluid system\nFor a material system, the rate of change of linear momentum equals the sum of external forces:\n\\[\n\\frac{d}{d\\tilde t}\\int_{\\mathrm{system}}\\rho\\tilde{\\mathbf u}\\,dV=\\mathbf F_{\\mathrm{surface}}+\\mathbf F_{\\mathrm{body}}.\n\\]\nSurface traction on a plane with outward normal \\(\\mathbf n\\) is \\(\\tilde{\\mathbf \\sigma}\\cdot\\mathbf n\\), where \\(\\tilde{\\mathbf\\sigma}\\) is the Cauchy stress tensor. Body force per unit mass is \\(\\tilde{\\mathbf f}\\). For a fixed control volume,\n\\[\n\\frac{\\partial}{\\partial\\tilde t}\\int_V\\rho\\tilde{\\mathbf u}\\,dV+\\int_{\\partial V}\\rho\\tilde{\\mathbf u}(\\tilde{\\mathbf u}\\cdot\\mathbf n)\\,dA=\\int_{\\partial V}\\tilde{\\mathbf\\sigma}\\cdot\\mathbf n\\,dA+\\int_V\\rho\\tilde{\\mathbf f}\\,dV.\n\\]\nApplying the divergence theorem and localization yields the conservative differential equation\n\\[\n\\boxed{\\frac{\\partial(\\rho\\tilde{\\mathbf u})}{\\partial\\tilde t}+\\nabla\\cdot(\\rho\\tilde{\\mathbf u}\\otimes\\tilde{\\mathbf u})=\\nabla\\cdot\\tilde{\\mathbf\\sigma}+\\rho\\tilde{\\mathbf f}.}\n\\]\nHere \\(\\otimes\\) denotes the outer product. Use the continuity equation and the product rule to obtain the material-acceleration form\n\\[\n\\rho\\left(\\frac{\\partial\\tilde{\\mathbf u}}{\\partial\\tilde t}+\\tilde{\\mathbf u}\\cdot\\nabla\\tilde{\\mathbf u}\\right)=\\nabla\\cdot\\tilde{\\mathbf\\sigma}+\\rho\\tilde{\\mathbf f}.\n\\]",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#pressure-and-viscous-stress",
+    "href": "chapter1.html#pressure-and-viscous-stress",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Pressure and viscous stress",
+    "text": "Pressure and viscous stress\nSeparate the stress tensor into isotropic pressure and deviatoric viscous stress:\n\\[\n\\tilde{\\mathbf\\sigma}=-\\tilde p\\mathbf I+\\tilde{\\mathbf\\tau}.\n\\]\nFor a Newtonian fluid,\n\\[\n\\tilde{\\mathbf\\tau}=2\\mu\\tilde{\\mathbf D}+\\lambda(\\nabla\\cdot\\tilde{\\mathbf u})\\mathbf I,\n\\qquad\n\\tilde{\\mathbf D}=\\frac12\\left[\\nabla\\tilde{\\mathbf u}+(\\nabla\\tilde{\\mathbf u})^T\\right].\n\\]\nThe second-viscosity coefficient \\(\\lambda\\) is immaterial to the present incompressible constant-density model because \\(\\nabla\\cdot\\tilde{\\mathbf u}=0\\). In Cartesian coordinates with constant \\(\\mu\\),\n\\[\n\\nabla\\cdot\\tilde{\\mathbf \\tau}=\\mu\\nabla^2\\tilde{\\mathbf u}\n\\]\nfor divergence-free flow. To see why, write \\(\\nabla\\cdot[\\nabla\\tilde{\\mathbf u}+(\\nabla\\tilde{\\mathbf u})^T]=\\nabla^2\\tilde{\\mathbf u}+\\nabla(\\nabla\\cdot\\tilde{\\mathbf u})\\); the second term vanishes.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#the-dimensional-incompressible-navierstokes-equations",
+    "href": "chapter1.html#the-dimensional-incompressible-navierstokes-equations",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "The dimensional incompressible Navier–Stokes equations",
+    "text": "The dimensional incompressible Navier–Stokes equations\nCombining the previous results,\n\\[\n\\boxed{\\rho\\left(\\frac{\\partial\\tilde{\\mathbf u}}{\\partial\\tilde t}+\\tilde{\\mathbf u}\\cdot\\nabla\\tilde{\\mathbf u}\\right)=-\\nabla\\tilde p+\\mu\\nabla^2\\tilde{\\mathbf u}+\\rho\\tilde{\\mathbf f}.}\n\\]\nFor the cavity solver we neglect body forces, assume constant \\(\\rho\\) and \\(\\mu\\), and consider two-dimensional motion. The dimensional \\(x\\)-momentum equation becomes\n\\[\n\\rho\\left(\\frac{\\partial\\tilde u}{\\partial\\tilde t}+\\tilde u\\frac{\\partial\\tilde u}{\\partial\\tilde x}+\\tilde v\\frac{\\partial\\tilde u}{\\partial\\tilde y}\\right)=-\\frac{\\partial\\tilde p}{\\partial\\tilde x}+\\mu\\left(\\frac{\\partial^2\\tilde u}{\\partial\\tilde x^2}+\\frac{\\partial^2\\tilde u}{\\partial\\tilde y^2}\\right).\n\\]\nThe \\(y\\)-momentum equation follows by exchanging \\(u\\) with \\(v\\) and the pressure derivative direction accordingly.\n\n\n\n\n\n\nWarningScope of the derived equation\n\n\n\nThe simplified viscous Laplacian is valid here because viscosity is constant and velocity is divergence-free. For variable-viscosity fluids, non-Newtonian fluids, compressible flow or turbulence models, the constitutive and transport terms must be reconsidered.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#characteristic-scales",
+    "href": "chapter1.html#characteristic-scales",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Characteristic scales",
+    "text": "Characteristic scales\nChoose a reference length \\(L\\), speed \\(U\\), and density \\(\\rho_0\\) (equal to the constant fluid density here). Introduce\n\\[\nx=\\frac{\\tilde x}{L},\\quad y=\\frac{\\tilde y}{L},\\quad t=\\frac{U\\tilde t}{L},\\quad u=\\frac{\\tilde u}{U},\\quad v=\\frac{\\tilde v}{U},\\quad p=\\frac{\\tilde p-\\tilde p_{ref}}{\\rho_0U^2}.\n\\]\nThe reference pressure \\(\\tilde p_{ref}\\) is arbitrary for the closed incompressible cavity: only pressure gradients enter the momentum equations. By the chain rule,\n\\[\n\\frac{\\partial\\tilde u}{\\partial\\tilde t}=\\frac{U^2}{L}\\frac{\\partial u}{\\partial t},\\qquad\n\\frac{\\partial\\tilde u}{\\partial\\tilde x}=\\frac{U}{L}\\frac{\\partial u}{\\partial x},\\qquad\n\\frac{\\partial^2\\tilde u}{\\partial\\tilde x^2}=\\frac{U}{L^2}\\frac{\\partial^2u}{\\partial x^2},\\qquad\n\\frac{\\partial\\tilde p}{\\partial\\tilde x}=\\frac{\\rho_0U^2}{L}\\frac{\\partial p}{\\partial x}.\n\\]\nSubstitute into dimensional momentum and divide by \\(\\rho_0U^2/L\\):\n\\[\n\\frac{\\partial u}{\\partial t}+u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}=-\\frac{\\partial p}{\\partial x}+\\frac{\\mu}{\\rho_0UL}\\left(\\frac{\\partial^2u}{\\partial x^2}+\\frac{\\partial^2u}{\\partial y^2}\\right).\n\\]\nDefine the Reynolds number\n\\[\n\\boxed{Re=\\frac{\\rho_0UL}{\\mu}=\\frac{UL}{\\nu}.}\n\\]",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#sec-ns",
+    "href": "chapter1.html#sec-ns",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Final nondimensional equations",
+    "text": "Final nondimensional equations\nThese are the equations implemented in later chapters:\nContinuity\n\\[\n\\boxed{\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0.}\n\\]\nX-momentum\n\\[\n\\boxed{\\frac{\\partial u}{\\partial t}+u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}=-\\frac{\\partial p}{\\partial x}+\\frac{1}{Re}\\left(\\frac{\\partial^2u}{\\partial x^2}+\\frac{\\partial^2u}{\\partial y^2}\\right).}\n\\]\nY-momentum\n\\[\n\\boxed{\\frac{\\partial v}{\\partial t}+u\\frac{\\partial v}{\\partial x}+v\\frac{\\partial v}{\\partial y}=-\\frac{\\partial p}{\\partial y}+\\frac{1}{Re}\\left(\\frac{\\partial^2v}{\\partial x^2}+\\frac{\\partial^2v}{\\partial y^2}\\right).}\n\\]\nFor the steady solver, set the time derivatives to zero. Steady flow does not imply zero convection.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#conservative-form-for-finite-volumes",
+    "href": "chapter1.html#conservative-form-for-finite-volumes",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Conservative form for finite volumes",
+    "text": "Conservative form for finite volumes\nUsing \\(\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0\\),\n\\[\n\\frac{\\partial u}{\\partial t}+\\frac{\\partial(u^2)}{\\partial x}+\\frac{\\partial(uv)}{\\partial y}=-\\frac{\\partial p}{\\partial x}+\\frac{1}{Re}\\left(\\frac{\\partial^2u}{\\partial x^2}+\\frac{\\partial^2u}{\\partial y^2}\\right),\n\\]\n\\[\n\\frac{\\partial v}{\\partial t}+\\frac{\\partial(uv)}{\\partial x}+\\frac{\\partial(v^2)}{\\partial y}=-\\frac{\\partial p}{\\partial y}+\\frac{1}{Re}\\left(\\frac{\\partial^2v}{\\partial x^2}+\\frac{\\partial^2v}{\\partial y^2}\\right).\n\\]\nFor example,\n\\[\n\\frac{\\partial(u^2)}{\\partial x}+\\frac{\\partial(uv)}{\\partial y}=u\\frac{\\partial u}{\\partial x}+v\\frac{\\partial u}{\\partial y}+u\\left(\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}\\right).\n\\]\nThe last term vanishes for a divergence-free velocity field. At the discrete level, conservation is best enforced through shared face fluxes, not by assuming every algebraic identity remains exact after approximation.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#physical-interpretation-of-reynolds-number",
+    "href": "chapter1.html#physical-interpretation-of-reynolds-number",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Physical interpretation of Reynolds number",
+    "text": "Physical interpretation of Reynolds number\n\\(Re\\) measures the ratio of inertial to viscous effects for the selected characteristic scales. In the nondimensional momentum equations, \\(Re\\) is inversely proportional to viscous diffusion. Increasing \\(Re\\) does not eliminate viscosity at solid walls (why??); thinner shear layers may require more near-wall resolution.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#the-general-nondimensional-transport-equation",
+    "href": "chapter1.html#the-general-nondimensional-transport-equation",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "The general nondimensional transport equation",
+    "text": "The general nondimensional transport equation\nFor a transported nondimensional scalar \\(\\phi\\) with nondimensional diffusivity \\(\\Gamma\\) and source \\(S\\),\n\\[\n\\frac{\\partial\\phi}{\\partial t}+\\nabla\\cdot(\\mathbf u\\phi)=\\nabla\\cdot(\\Gamma\\nabla\\phi)+S.\n\\]\nThis form is appropriate for a scalar normalized so that its transport equation has the stated unit coefficient on accumulation and convection. The precise \\(\\Gamma\\) and \\(S\\) depend on the physical quantity and its scaling. For a momentum component, \\(\\Gamma=1/Re\\) and the pressure gradient contributes to \\(S\\); the staggered momentum control volumes are treated later.\nIntegrate over a fixed cell \\(V_P\\):\n\\[\n\\frac{\\partial}{\\partial t}\\int_{V_P}\\phi\\,dV+\\int_{\\partial V_P}\\phi\\mathbf u\\cdot\\mathbf n\\,dA=\\int_{\\partial V_P}\\Gamma\\nabla\\phi\\cdot\\mathbf n\\,dA+\\int_{V_P}S\\,dV.\n\\]\nApproximate surface integrals by sums over cell faces:\n\\[\n\\frac{\\partial}{\\partial t}(\\phi_PV_P)+\\sum_f F_f\\phi_f=\\sum_f\\Gamma_f(\\nabla\\phi)_f\\cdot\\mathbf n_f A_f+S_PV_P,\n\\]\nwhere \\(F_f=(\\mathbf u_f\\cdot\\mathbf n_f)A_f\\) is the outward signed volumetric flux for a unit-density nondimensional formulation. At a shared internal face, one cell’s outward flux is the neighbor’s inward flux. This exact cancellation is central to finite-volume conservation.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#cell-geometry-on-a-non-uniform-cartesian-mesh",
+    "href": "chapter1.html#cell-geometry-on-a-non-uniform-cartesian-mesh",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Cell geometry on a non-uniform Cartesian mesh",
+    "text": "Cell geometry on a non-uniform Cartesian mesh\nFor a pressure/scalar cell \\(P=(i,j)\\) with vertical faces \\(x_{i-1/2}\\) and \\(x_{i+1/2}\\),\n\\[\n\\Delta x_i=x_{i+1/2}-x_{i-1/2},\\qquad x_i=\\frac{x_{i-1/2}+x_{i+1/2}}{2},\n\\]\nwith analogous definitions for \\(y\\). For a two-dimensional unit-depth cell,\n\\[\nV_P=\\Delta x_i\\Delta y_j,\\qquad A_e=A_w=\\Delta y_j,\\qquad A_n=A_s=\\Delta x_i.\n\\]\nThe distance between adjacent cell centers is not generally \\(\\Delta x_i\\):\n\\[\nx_{i+1}-x_i=\\frac{\\Delta x_i+\\Delta x_{i+1}}{2}.\n\\]\nAt a boundary, the distance from a cell center to its wall face is \\(\\Delta x_i/2\\). Distinguish face coordinates, cell centers, and neighbor distances in every Python array.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#the-discrete-diffusion-flux",
+    "href": "chapter1.html#the-discrete-diffusion-flux",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "The discrete diffusion flux",
+    "text": "The discrete diffusion flux\nFor a constant \\(\\Gamma\\) and an orthogonal east face,\n\\[\n\\left(\\Gamma\\nabla\\phi\\cdot\\mathbf n A\\right)_e\\approx\\Gamma_e A_e\\frac{\\phi_E-\\phi_P}{x_E-x_P}.\n\\]\nDefine \\(D_e=\\Gamma_eA_e/(x_E-x_P)\\). The east diffusive contribution is \\(D_e(\\phi_E-\\phi_P)\\). At a prescribed-value wall, replace the neighbor-center distance with the actual wall-to-center distance. Chapter 2 derives the complete coefficient matrix, including boundary rows.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#taylor-series-and-first-derivatives",
+    "href": "chapter1.html#taylor-series-and-first-derivatives",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Taylor series and first derivatives",
+    "text": "Taylor series and first derivatives\nFor a sufficiently smooth function,\n\\[\n\\phi(x+h)=\\phi(x)+h\\frac{\\partial\\phi}{\\partial x}+\\frac{h^2}{2}\\frac{\\partial^2\\phi}{\\partial x^2}+\\frac{h^3}{6}\\frac{\\partial^3\\phi}{\\partial x^3}+O(h^4).\n\\]\nRearranging gives the forward-difference approximation\n\\[\n\\frac{\\partial\\phi}{\\partial x}\\approx\\frac{\\phi(x+h)-\\phi(x)}{h},\\qquad \\text{error }O(h).\n\\]\nSubtract the Taylor expansion at \\(x-h\\) to obtain the centered difference\n\\[\n\\frac{\\partial\\phi}{\\partial x}\\approx\\frac{\\phi(x+h)-\\phi(x-h)}{2h},\\qquad \\text{error }O(h^2).\n\\]\nAdding the two expansions and subtracting \\(2\\phi(x)\\) yields\n\\[\n\\frac{\\partial^2\\phi}{\\partial x^2}\\approx\\frac{\\phi(x+h)-2\\phi(x)+\\phi(x-h)}{h^2},\\qquad \\text{error }O(h^2).\n\\]\nThese formulas apply to uniformly spaced points. On a stretched grid, blindly substituting a single local \\(h\\) can give incorrect coefficients and accuracy claims.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#consistency-stability-convergence-and-conservation",
+    "href": "chapter1.html#consistency-stability-convergence-and-conservation",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Consistency, stability, convergence and conservation",
+    "text": "Consistency, stability, convergence and conservation\n\nConsistency: the discrete equation approaches the intended differential equation as mesh spacing and time step decrease.\nStability: numerical disturbances do not grow without bound under the applicable discretization and solver conditions.\nConvergence: the numerical solution approaches the solution of the continuous problem as the discretization is refined, under appropriate assumptions.\nConservation: discrete balances preserve quantities through compatible shared-face fluxes.\n\nIterative residual convergence is not the same as grid convergence. A very small algebraic residual may correspond to a coarse, inaccurate spatial solution.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#residuals-and-iterative-error",
+    "href": "chapter1.html#residuals-and-iterative-error",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Residuals and iterative error",
+    "text": "Residuals and iterative error\nFor \\(A\\mathbf x=\\mathbf b\\), define the algebraic residual \\(\\mathbf r=\\mathbf b-A\\mathbf x\\). The error is \\(\\mathbf e=\\mathbf x_{exact\\ discrete}-\\mathbf x\\), and \\(A\\mathbf e=\\mathbf r\\). Thus a small residual does not automatically guarantee a small error when the matrix is poorly conditioned. The full solver will monitor momentum and continuity residuals, global conservation and physically meaningful solution changes.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#set-up-the-environment",
+    "href": "chapter1.html#set-up-the-environment",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Set up the environment",
+    "text": "Set up the environment\nInstall dependencies once in your Python environment:\npython -m pip install numpy scipy matplotlib jupyter\n\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.sparse import diags\nfrom scipy.sparse.linalg import spsolve\n\nprint(\"NumPy version:\", np.__version__)\n\nNumPy version: 2.2.0",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#experiment-1-verify-the-order-of-finite-differences",
+    "href": "chapter1.html#experiment-1-verify-the-order-of-finite-differences",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Experiment 1: verify the order of finite differences",
+    "text": "Experiment 1: verify the order of finite differences\nChoose \\(\\phi(x)=\\sin(2\\pi x)\\). Its exact derivative is \\(\\frac{\\partial\\phi}{\\partial x}=2\\pi\\cos(2\\pi x)\\). At \\(x=0.3\\), measure the error while reducing \\(h\\).\n\nx0 = 0.3\nhs = 2.0 ** (-np.arange(3, 12))\nphi = lambda x: np.sin(2 * np.pi * x)\nexact = 2 * np.pi * np.cos(2 * np.pi * x0)\nforward = (phi(x0 + hs) - phi(x0)) / hs\ncentral = (phi(x0 + hs) - phi(x0 - hs)) / (2 * hs)\nerr_f = np.abs(forward - exact)\nerr_c = np.abs(central - exact)\n\nfig, ax = plt.subplots(figsize=(6, 4))\nax.loglog(hs, err_f, \"o-\", label=\"Forward difference\")\nax.loglog(hs, err_c, \"s-\", label=\"Central difference\")\nax.loglog(hs, err_f[0] * (hs / hs[0]), \"--\", label=\"Reference slope 1\")\nax.loglog(hs, err_c[0] * (hs / hs[0])**2, \":\", label=\"Reference slope 2\")\nax.set(xlabel=\"Grid spacing h\", ylabel=\"Absolute derivative error\")\nax.legend()\nax.grid(True, which=\"both\", alpha=0.3)\nplt.show()\n\n\n\n\n\n\n\n\nInterpretation: reducing \\(h\\) by a factor of two should approximately halve the first-order error and quarter the second-order error while truncation error dominates. Extremely small \\(h\\) eventually introduces floating-point roundoff effects.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#experiment-2-generate-and-audit-a-non-uniform-grid",
+    "href": "chapter1.html#experiment-2-generate-and-audit-a-non-uniform-grid",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Experiment 2: generate and audit a non-uniform grid",
+    "text": "Experiment 2: generate and audit a non-uniform grid\nUse a symmetric hyperbolic-tangent mapping. The parameter \\(a=0\\) gives a uniform grid; positive \\(a\\) clusters faces near both walls.\n\\[\nx_{i+1/2}=\\frac12\\left[1+\\frac{\\tanh\\left(a\\left(\\frac{2i}{N}-1\\right)\\right)}{\\tanh(a)}\\right],\\qquad i=0,\\ldots,N.\n\\]\n\ndef grid_faces(n, a=0.0):\n    s = np.linspace(0.0, 1.0, n + 1)\n    if np.isclose(a, 0.0):\n        return s\n    return 0.5 * (1.0 + np.tanh(a * (2.0 * s - 1.0)) / np.tanh(a))\n\nxf = grid_faces(20, a=1.5)\nyf = grid_faces(14, a=1.5)\nxc = 0.5 * (xf[:-1] + xf[1:])\nyc = 0.5 * (yf[:-1] + yf[1:])\ndx, dy = np.diff(xf), np.diff(yf)\n\nassert np.all(dx &gt; 0) and np.all(dy &gt; 0)\nassert np.isclose(np.sum(dx[:, None] * dy[None, :]), 1.0)\n\nfig, ax = plt.subplots(figsize=(6, 5))\nfor x in xf:\n    ax.plot([x, x], [0, 1], color=\"steelblue\", linewidth=0.6)\nfor y in yf:\n    ax.plot([0, 1], [y, y], color=\"steelblue\", linewidth=0.6)\nax.set(xlabel=\"x\", ylabel=\"y\", aspect=\"equal\", title=\"Nondimensional stretched Cartesian grid\")\nplt.show()\nprint(\"Minimum and maximum cell widths:\", dx.min(), dx.max())\n\n\n\n\n\n\n\n\nMinimum and maximum cell widths: 0.017176725267736948 0.08224345184547688\n\n\nCheck: explain why \\(x_{i+1}-x_i\\) differs from \\(\\Delta x_i\\), and why the sum of all cell areas must equal one.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter1.html#experiment-3-verify-face-interpolation-on-unequal-cells",
+    "href": "chapter1.html#experiment-3-verify-face-interpolation-on-unequal-cells",
+    "title": "Mathematical, Physical and Numerical Foundations",
+    "section": "Experiment 3: verify face interpolation on unequal cells",
+    "text": "Experiment 3: verify face interpolation on unequal cells\nFor a linear field \\(\\phi(x)=2+3x\\), the geometrically weighted interpolation at a face must reproduce the exact face value:\n\\[\n\\phi_f=\\frac{x_E-x_f}{x_E-x_P}\\phi_P+\\frac{x_f-x_P}{x_E-x_P}\\phi_E.\n\\]\n\nphi = lambda x: 2.0 + 3.0 * x\nxf_internal = xf[1:-1]\nleft = xc[:-1]\nright = xc[1:]\nface_values = ((right - xf_internal) * phi(left)\n               + (xf_internal - left) * phi(right)) / (right - left)\nassert np.allclose(face_values, phi(xf_internal))\nprint(\"Maximum interpolation error:\", np.max(np.abs(face_values - phi(xf_internal))))\n\nMaximum interpolation error: 8.881784197001252e-16\n\n\nThis exactness test should be retained when the grid and interpolation routines are incorporated into the final solver.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Mathematical, Physical and Numerical Foundations</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html",
+    "href": "chapter2.html",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "",
+    "text": "Learning objectives\nThis chapter develops a complete, reproducible two-dimensional finite-volume solver rather than presenting the method only as algebra. Starting from a nondimensional steady diffusion equation, we construct a stretched mesh, integrate the governing equation over each control volume, evaluate its face fluxes, enforce physical boundary conditions, assemble a sparse linear system, and verify the numerical solution against an exact solution. Every length, coordinate, field value and coefficient in the implementation is nondimensional.\nAfter completing this chapter, you should be able to:",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#conservation-across-shared-faces",
+    "href": "chapter2.html#conservation-across-shared-faces",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Conservation across shared faces",
+    "text": "Conservation across shared faces\nIf a flux leaving \\(P\\) through its east face is \\(q_e\\), the same physical face is the west face of \\(E\\), where its outward flux is \\(-q_e\\). Using one shared numerical face flux therefore guarantees cancellation of interior contributions when the discrete equations are summed over all cells. Boundary fluxes and sources are all that remain. This is the defining conservative feature of FVM.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#hand-calculation-three-unequal-cells",
+    "href": "chapter2.html#hand-calculation-three-unequal-cells",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Hand calculation: three unequal cells",
+    "text": "Hand calculation: three unequal cells\nTake vertical faces at \\(x=[0,0.1,0.4,1]\\). Then \\(\\Delta x=[0.1,0.3,0.6]\\) and \\(x_c=[0.05,0.25,0.70]\\). Between the first and second centers, \\(d_{PE}=0.20\\), which is neither \\(0.1\\) nor \\(0.3\\). The west wall-to-center distance of the first cell is \\(0.05\\). For a unit diffusion coefficient and unit face area, the interior conductance is \\(1/0.20=5\\), while the west-wall conductance is \\(1/0.05=20\\).\n\nxf_demo = np.array([0.0, 0.1, 0.4, 1.0])\nxc_demo = 0.5*(xf_demo[:-1] + xf_demo[1:])\nprint(\"Widths:\", np.diff(xf_demo))\nprint(\"Centers:\", xc_demo)\nprint(\"Center distance:\", xc_demo[1] - xc_demo[0])\nprint(\"West wall distance:\", xc_demo[0] - xf_demo[0])\nassert np.isclose(xc_demo[1]-xc_demo[0], 0.2)\nassert np.isclose(np.sum(grid.volume), 1.0)\n\nWidths: [0.1 0.3 0.6]\nCenters: [0.05 0.25 0.7 ]\nCenter distance: 0.2\nWest wall distance: 0.05",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#interpolation-at-an-internal-face",
+    "href": "chapter2.html#interpolation-at-an-internal-face",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Interpolation at an internal face",
+    "text": "Interpolation at an internal face\nFor a field varying linearly between neighboring centers \\(P\\) and \\(E\\), its face value is\n\\[\n\\phi_e=\\frac{x_E-x_e}{x_E-x_P}\\phi_P+\n\\frac{x_e-x_P}{x_E-x_P}\\phi_E.\n\\]\nEqual averaging is appropriate only when the face lies halfway between the centers. Although our constant-coefficient diffusion solver needs gradients rather than interpolated values, this geometry-weighted formula will be crucial for convection in Chapter 3.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#dirichlet-condition-prescribed-field-value",
+    "href": "chapter2.html#dirichlet-condition-prescribed-field-value",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Dirichlet condition: prescribed field value",
+    "text": "Dirichlet condition: prescribed field value\nAt a boundary face \\(b\\), suppose \\(\\phi_b=g_b\\) is known. The outward diffusive flux is approximated using the wall-to-center distance \\(d_{Pb}\\):\n\\[\nq_b=D_b(\\phi_P-g_b),\\qquad D_b=\\frac{\\Gamma_b A_b}{d_{Pb}}.\n\\]\nIn the matrix row, add \\(D_b\\) to \\(A_{PP}\\) and add \\(D_bg_b\\) to \\(b_P\\). Do not create a nonexistent boundary-neighbor unknown. For a uniform cell adjacent to a wall, \\(d_{Pb}=\\Delta x_P/2\\) or \\(\\Delta y_P/2\\).",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#neumann-condition-prescribed-outward-derivative-or-flux",
+    "href": "chapter2.html#neumann-condition-prescribed-outward-derivative-or-flux",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Neumann condition: prescribed outward derivative or flux",
+    "text": "Neumann condition: prescribed outward derivative or flux\nSuppose the prescribed outward normal derivative is\n\\[\n\\left.\\frac{\\partial\\phi}{\\partial n}\\right|_b=g_{n,b}.\n\\]\nThe known outward diffusive flux is \\(q_b=-\\Gamma_bA_bg_{n,b}\\). Since the integrated balance is \\(\\sum_f q_f=s_PV_P\\), move this known boundary flux to the right-hand side: add \\(-q_b=\\Gamma_bA_bg_{n,b}\\) to \\(b_P\\). No boundary conductance is added to the diagonal. In particular, \\(g_{n,b}=0\\) contributes zero.\nA pure-Neumann problem has a constant nullspace and needs both a compatibility condition (net prescribed boundary flux equals the integrated source) and a reference value or zero-mean constraint. Our main example uses Dirichlet conditions on every side, so the matrix is nonsingular.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#robin-condition-conduction-and-a-boundary-resistance",
+    "href": "chapter2.html#robin-condition-conduction-and-a-boundary-resistance",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Robin condition: conduction and a boundary resistance",
+    "text": "Robin condition: conduction and a boundary resistance\nFor a boundary law written in a consistent outward-flux convention,\n\\[\nq_b=hA_b(\\phi_b-\\phi_\\infty),\n\\]\nand the half-cell conduction relation \\(q_b=\\Gamma A_b(\\phi_P-\\phi_b)/d_{Pb}\\), eliminating \\(\\phi_b\\) gives\n\\[\nq_b=D_{\\mathrm{eff}}(\\phi_P-\\phi_\\infty),\\qquad\nD_{\\mathrm{eff}}=\\frac{A_b}{d_{Pb}/\\Gamma+1/h}.\n\\]\nAdd \\(D_{\\mathrm{eff}}\\) to the diagonal and \\(D_{\\mathrm{eff}}\\phi_\\infty\\) to the right-hand side. This resistance-in-series derivation avoids guessing a ghost-cell value. The same structure will later appear in thermal boundary conditions.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#corner-cells",
+    "href": "chapter2.html#corner-cells",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Corner cells",
+    "text": "Corner cells\nA corner control volume has two boundary faces. Apply each face condition independently. For example, at the southwest corner with prescribed west and south values, add both wall conductances to the diagonal and both \\(D_bg_b\\) terms to the right-hand side. No special diagonal-neighbor term is needed on an orthogonal five-point stencil.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#worked-coefficient-example",
+    "href": "chapter2.html#worked-coefficient-example",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Worked coefficient example",
+    "text": "Worked coefficient example\nFor a cell with \\(\\Delta x_P=0.2\\), \\(\\Delta y_P=0.1\\), east-neighbor width \\(0.3\\), north-neighbor height \\(0.15\\), and \\(\\Gamma=1\\), the east conductance is \\(D_e=0.1/[(0.2+0.3)/2]=0.4\\) and the north conductance is \\(D_n=0.2/[(0.1+0.15)/2]=1.6\\). The different face areas and center distances explain why horizontal and vertical coefficients need not be equal.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#assemble-the-system-by-shared-faces",
+    "href": "chapter2.html#assemble-the-system-by-shared-faces",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Assemble the system by shared faces",
+    "text": "Assemble the system by shared faces\n\n\n\nListing 14.1\n\n\ndef exact_phi(x, y):\n    return np.sin(np.pi*x)*np.sin(np.pi*y)\n\n\ndef exact_source_integral(g):\n    ix = np.cos(np.pi*g.xf[:-1]) - np.cos(np.pi*g.xf[1:])\n    iy = np.cos(np.pi*g.yf[:-1]) - np.cos(np.pi*g.yf[1:])\n    return 2.0 * iy[:, None] * ix[None, :]\n\n\ndef midpoint_source_integral(g):\n    X, Y = np.meshgrid(g.xc, g.yc)\n    return 2.0*np.pi**2*exact_phi(X, Y)*g.volume\n\n\ndef assemble_diffusion(g, gamma=1.0, source_integral=None,\n                       dirichlet=None):\n    \"\"\"Solve -div(gamma grad(phi)) = s on a cell-centered grid.\n\n    All coordinates, fields and coefficients are nondimensional.\n    dirichlet is a dict with west/east/south/north callables.\n    \"\"\"\n    if gamma &lt;= 0:\n        raise ValueError(\"gamma must be positive\")\n    if dirichlet is None:\n        dirichlet = {side: (lambda z: 0.0)\n                     for side in (\"west\", \"east\", \"south\", \"north\")}\n    if set(dirichlet) != {\"west\", \"east\", \"south\", \"north\"}:\n        raise ValueError(\"Specify all four Dirichlet boundary functions\")\n    nx, ny = g.nx, g.ny\n    A = lil_matrix((nx*ny, nx*ny), dtype=float)\n    b = np.zeros(nx*ny)\n    if source_integral is not None:\n        src = np.asarray(source_integral(g), dtype=float)\n        if src.shape != (ny, nx):\n            raise ValueError(\"source_integral must return shape (ny,nx)\")\n        b[:] = src.ravel()\n\n    def idx(j, i):\n        return j*nx + i\n\n    # Every vertical internal face is visited exactly once.\n    for j in range(ny):\n        for i in range(nx-1):\n            p, e = idx(j, i), idx(j, i+1)\n            D = gamma*g.dy[j]/(g.xc[i+1]-g.xc[i])\n            A[p, p] += D\n            A[e, e] += D\n            A[p, e] -= D\n            A[e, p] -= D\n\n    # Every horizontal internal face is visited exactly once.\n    for j in range(ny-1):\n        for i in range(nx):\n            p, n = idx(j, i), idx(j+1, i)\n            D = gamma*g.dx[i]/(g.yc[j+1]-g.yc[j])\n            A[p, p] += D\n            A[n, n] += D\n            A[p, n] -= D\n            A[n, p] -= D\n\n    # Physical boundary faces: wall-to-center distances.\n    for j in range(ny):\n        west = idx(j, 0)\n        east = idx(j, nx-1)\n        Dw = gamma*g.dy[j]/(g.xc[0]-g.xf[0])\n        De = gamma*g.dy[j]/(g.xf[-1]-g.xc[-1])\n        A[west, west] += Dw\n        A[east, east] += De\n        b[west] += Dw*dirichlet[\"west\"](g.yc[j])\n        b[east] += De*dirichlet[\"east\"](g.yc[j])\n    for i in range(nx):\n        south = idx(0, i)\n        north = idx(ny-1, i)\n        Ds = gamma*g.dx[i]/(g.yc[0]-g.yf[0])\n        Dn = gamma*g.dx[i]/(g.yf[-1]-g.yc[-1])\n        A[south, south] += Ds\n        A[north, north] += Dn\n        b[south] += Ds*dirichlet[\"south\"](g.xc[i])\n        b[north] += Dn*dirichlet[\"north\"](g.xc[i])\n    return A.tocsr(), b\n\n\ndef solve_diffusion(nx=32, ny=32, stretch=1.0):\n    g = Grid(stretched_faces(nx, stretch=stretch),\n             stretched_faces(ny, stretch=stretch))\n    A, b = assemble_diffusion(g, source_integral=midpoint_source_integral)\n    solution = spsolve(A, b).reshape(ny, nx)\n    X, Y = np.meshgrid(g.xc, g.yc)\n    reference = exact_phi(X, Y)\n    error = solution-reference\n    residual = b-A@solution.ravel()\n    metrics = {\n        \"max_error\": float(np.max(np.abs(error))),\n        \"rms_error\": float(np.sqrt(np.mean(error**2))),\n        \"max_residual\": float(np.max(np.abs(residual))),\n    }\n    return g, solution, reference, A, b, metrics\n\n\ng, phi, phi_ref, A, b, metrics = solve_diffusion(32, 32, 1.0)\nprint(\"Matrix shape:\", A.shape, \"nonzeros:\", A.nnz)\nprint(\"Error and residual metrics:\", metrics)\nassert np.all(np.isfinite(phi))\nassert metrics[\"max_residual\"] &lt; 1e-9\n\nMatrix shape: (1024, 1024) nonzeros: 4992\nError and residual metrics: {'max_error': 0.0020569442345474975, 'rms_error': 0.0007000950877203442, 'max_residual': 1.4988010832439613e-15}",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#plot-the-numerical-solution-and-error",
+    "href": "chapter2.html#plot-the-numerical-solution-and-error",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Plot the numerical solution and error",
+    "text": "Plot the numerical solution and error\n\nX, Y = np.meshgrid(g.xc, g.yc)\nfig, ax = plt.subplots(figsize=(6.2, 4.8))\ncontour = ax.contourf(X, Y, phi, levels=24)\nfig.colorbar(contour, ax=ax, label=r\"$\\phi$\")\nax.set(xlabel=r\"$x$\", ylabel=r\"$y$\", aspect=\"equal\",\n       title=\"2D finite-volume diffusion solution\")\nplt.show()\n\n\n\n\n\n\n\nFigure 14.1: Numerical solution of the nondimensional 2D diffusion problem.\n\n\n\n\n\n\nfig, ax = plt.subplots(figsize=(6.2, 4.8))\ncontour = ax.contourf(X, Y, phi-phi_ref, levels=24)\nfig.colorbar(contour, ax=ax, label=r\"$\\phi_h-\\phi_{exact}$\")\nax.set(xlabel=r\"$x$\", ylabel=r\"$y$\", aspect=\"equal\",\n       title=\"Discretization error\")\nplt.show()\n\n\n\n\n\n\n\nFigure 14.2: Pointwise difference between numerical cell-center values and the exact solution.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#verify-global-conservation",
+    "href": "chapter2.html#verify-global-conservation",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Verify global conservation",
+    "text": "Verify global conservation\nSumming all assembled cell balances cancels every interior face contribution. The total outward boundary flux must equal the total integrated source. Because all boundary values are zero in this example, the total outward flux is the sum of \\(D_b\\phi_P\\) over the four sides.\n\ndef total_outward_boundary_flux(g, phi, gamma=1.0):\n    flux = 0.0\n    for j in range(g.ny):\n        flux += gamma*g.dy[j]*phi[j, 0]/(g.xc[0]-g.xf[0])\n        flux += gamma*g.dy[j]*phi[j, -1]/(g.xf[-1]-g.xc[-1])\n    for i in range(g.nx):\n        flux += gamma*g.dx[i]*phi[0, i]/(g.yc[0]-g.yf[0])\n        flux += gamma*g.dx[i]*phi[-1, i]/(g.yf[-1]-g.yc[-1])\n    return flux\n\noutward = total_outward_boundary_flux(g, phi)\nsource_total = float(np.sum(midpoint_source_integral(g)))\nprint(\"Boundary outward flux:\", outward)\nprint(\"Integrated source:\", source_total)\nprint(\"Global balance error:\", outward-source_total)\nassert np.isclose(outward, source_total, atol=1e-9)\n\nBoundary outward flux: 8.008935329631273\nIntegrated source: 8.008935329631282\nGlobal balance error: -8.881784197001252e-15",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#perform-a-grid-refinement-study",
+    "href": "chapter2.html#perform-a-grid-refinement-study",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Perform a grid-refinement study",
+    "text": "Perform a grid-refinement study\nA numerical solver should be tested on several grids. Below, the source is integrated by midpoint quadrature, so the observed error includes source quadrature, face-gradient and boundary-closure errors. For a general strongly stretched grid, the convergence behavior depends on mesh smoothness; do not assume a universal observed order from a single mesh pair.\n\nresults = {}\nfor stretch in (0.0, 1.2):\n    sizes, errors = [], []\n    for n in (8, 16, 32, 64):\n        _, _, _, _, _, info = solve_diffusion(n, n, stretch)\n        sizes.append(1.0/n)\n        errors.append(info[\"max_error\"])\n    results[stretch] = (np.array(sizes), np.array(errors))\n    rates = np.log(np.array(errors[:-1])/np.array(errors[1:]))/np.log(2)\n    print(f\"stretch={stretch}: errors={errors}; rates={rates}\")\n\nfig, ax = plt.subplots()\nfor stretch, (h, e) in results.items():\n    ax.loglog(h, e, \"o-\", label=f\"stretch={stretch}\")\nax.set(xlabel=r\"Nominal spacing $1/N$\", ylabel=\"Maximum absolute error\",\n       title=\"Grid refinement\")\nax.grid(True, which=\"both\", alpha=0.25)\nax.legend()\nplt.show()\n\nstretch=0.0: errors=[0.01245783827448077, 0.0031880386905250857, 0.0008016429562848204, 0.0002007008603667204]; rates=[1.96631271 1.99163742 1.99791302]\nstretch=1.2: errors=[0.03654895466222685, 0.010108737414618374, 0.0025925361566243588, 0.0006522960118992005]; rates=[1.85422733 1.9631668  1.9907654 ]\n\n\n\n\n\n\n\n\nFigure 14.3: Maximum pointwise error versus nominal grid spacing for uniform and stretched meshes.\n\n\n\n\n\n\n\n\n\n\n\nNoteWhat does the error comparison mean?\n\n\n\nThe computed unknowns are treated as values at cell centers. The manufactured exact solution is evaluated at the same centers, so the plotted error is a pointwise cell-center comparison. If a different solver defines its unknowns as exact cell averages, compare with exact cell averages instead. The two interpretations should not be silently interchanged when assessing formal accuracy.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "chapter2.html#additional-boundary-condition-verification-a-linear-field",
+    "href": "chapter2.html#additional-boundary-condition-verification-a-linear-field",
+    "title": "Chapter 2: Finite Volume Discretization from Scratch",
+    "section": "Additional boundary-condition verification: a linear field",
+    "text": "Additional boundary-condition verification: a linear field\nFor the source-free equation with \\(\\phi(0,y)=0\\), \\(\\phi(1,y)=1\\) and zero outward derivative on the north and south walls, the exact solution is \\(\\phi=x\\). This test exercises both Dirichlet and Neumann boundaries. The following small modification of the assembly is intentionally shown explicitly rather than hidden behind a generic boundary-condition framework.\n\n# Mixed boundary test: build the same interior operator using the\n# four-Dirichlet assembler, then remove the north/south Dirichlet\n# conductances (zero Neumann means no face contribution).\ng2 = Grid(stretched_faces(20, stretch=1.5),\n          stretched_faces(15, stretch=1.1))\nA2, b2 = assemble_diffusion(\n    g2,\n    dirichlet={\"west\": lambda y: 0.0,\n               \"east\": lambda y: 1.0,\n               \"south\": lambda x: 0.0,\n               \"north\": lambda x: 0.0})\nA2 = A2.tolil()\nfor i in range(g2.nx):\n    south = i\n    north = (g2.ny-1)*g2.nx+i\n    Ds = g2.dx[i]/(g2.yc[0]-g2.yf[0])\n    Dn = g2.dx[i]/(g2.yf[-1]-g2.yc[-1])\n    A2[south, south] -= Ds\n    A2[north, north] -= Dn\nphi2 = spsolve(A2.tocsr(), b2).reshape(g2.ny, g2.nx)\nexpected2 = np.broadcast_to(g2.xc, phi2.shape)\nprint(\"Maximum linear-field error:\", np.max(np.abs(phi2-expected2)))\nassert np.max(np.abs(phi2-expected2)) &lt; 1e-10\n\nMaximum linear-field error: 2.1094237467877974e-15\n\n\nThe mixed-boundary test demonstrates that a correct two-point diffusion discretization reproduces a linear field on an orthogonal stretched grid to linear-solver precision. It does not, by itself, verify arbitrary Robin data or variable diffusion coefficients; those are suggested exercises.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Chapter 2: Finite Volume Discretization from Scratch</span>"
+    ]
+  },
+  {
+    "objectID": "problemStatements.html",
+    "href": "problemStatements.html",
+    "title": "Two Problem Statements",
+    "section": "",
+    "text": "Common fluid properties and imposed field\nCommon goal. Each group independently develops a Python finite-volume solver from scratch. Both investigate idealized seawater wakes and their induced magnetic signatures. The 2D flow model is a first-stage approximation; realistic finite-span magnetic signatures require a 3D current-closure model.\nScaling: \\(x,y\\) by \\(D\\); \\(t\\) by \\(D/U_\\infty\\); \\(u,v\\) by \\(U_\\infty\\); \\(p\\) by \\(\\rho U_\\infty^2\\). Here \\(Re=U_\\infty D/\\nu\\), \\(Rm=\\mu_m\\sigma U_\\infty D\\ll1\\). The equations below use nondimensional variables.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Two Problem Statements</span>"
+    ]
+  },
+  {
+    "objectID": "problemStatements.html#common-fluid-properties-and-imposed-field",
+    "href": "problemStatements.html#common-fluid-properties-and-imposed-field",
+    "title": "Two Problem Statements",
+    "section": "",
+    "text": "Property (representative constant seawater)\nValue\nProperty\nValue\n\n\n\n\nDensity \\(\\rho\\)\n\\(1025\\,\\mathrm{kg/m^3}\\)\nDynamic viscosity \\(\\mu\\)\n\\(1.08\\times10^{-3}\\,\\mathrm{Pa\\,s}\\)\n\n\nKinematic viscosity \\(\\nu=\\mu/\\rho\\)\n\\(1.054\\times10^{-6}\\,\\mathrm{m^2/s}\\)\nElectrical conductivity \\(\\sigma\\)\n\\(4\\,\\mathrm{S/m}\\)\n\n\nMagnetic permeability \\(\\mu_m\\)\n\\(4\\pi\\times10^{-7}\\,\\mathrm{H/m}\\)\nGeomagnetic field \\(B_0\\)\n\\(50\\,\\mu\\mathrm T\\)",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Two Problem Statements</span>"
+    ]
+  },
+  {
+    "objectID": "problemStatements.html#common-governing-equations",
+    "href": "problemStatements.html#common-governing-equations",
+    "title": "Two Problem Statements",
+    "section": "Common governing equations",
+    "text": "Common governing equations\n\n\nIncompressible flow\n\\[\n\\frac{\\partial u}{\\partial x}+\\frac{\\partial v}{\\partial y}=0.\n\\]\n\\[\n\\begin{aligned}\n\\frac{\\partial u}{\\partial t}+\\frac{\\partial(u^2)}{\\partial x}\n+\\frac{\\partial(uv)}{\\partial y}\n&=-\\frac{\\partial p}{\\partial x}\n+\\frac{1}{Re}\\nabla_{2D}^2u,\\\\\n\\frac{\\partial v}{\\partial t}+\\frac{\\partial(uv)}{\\partial x}\n+\\frac{\\partial(v^2)}{\\partial y}\n&=-\\frac{\\partial p}{\\partial y}\n+\\frac{1}{Re}\\nabla_{2D}^2v.\n\\end{aligned}\n\\]\n\\[\n\\omega_z=\\frac{\\partial v}{\\partial x}-\\frac{\\partial u}{\\partial y},\n\\qquad St=\\frac{f_sD}{U_\\infty}.\n\\]\nNumerics: nonuniform Cartesian, grid-aligned obstacle; staggered finite volumes; conservative fluxes; second-order central diffusion; projection method; verified time integration and convection scheme.\n\nElectric currents and induced magnetic field\nLet \\(\\mathbf e_B=\\mathbf B_0/B_0\\), \\(\\mathbf u=(u,v,0)\\), \\(\\mathbf j=\\mathbf J/(\\sigma U_\\infty B_0)\\), and \\(\\phi=\\Phi/(U_\\infty B_0D)\\):\n\\[\n\\mathbf j=-\\nabla\\phi+\\mathbf u\\times\\mathbf e_B,\n\\qquad \\nabla\\cdot\\mathbf j=0,\n\\]\n\\[\n\\nabla^2\\phi=\\nabla\\cdot(\\mathbf u\\times\\mathbf e_B).\n\\]\nWith \\(\\mathbf B=\\mathbf B_0+\\mathbf b\\) and \\(\\boldsymbol\\beta=\\mathbf b/(RmB_0)\\):\n\\[\n\\nabla\\times\\boldsymbol\\beta=\\mathbf j,\n\\qquad \\nabla\\cdot\\boldsymbol\\beta=0.\n\\]\nFor a physically closed 3D current distribution, the dimensional field can be reconstructed using\n\\[\n\\mathbf b(\\mathbf r)=\\frac{\\mu_m}{4\\pi}\\int_V\n\\frac{\\mathbf J(\\mathbf r')\\times(\\mathbf r-\\mathbf r')}\n{|\\mathbf r-\\mathbf r'|^3}\\,\\mathrm dV'.\n\\]\nElectrical BCs: insulating obstacle \\(\\mathbf n\\cdot\\mathbf j=0\\); open-domain potential/current conditions and magnetic far-field decay must be specified and tested. A planar velocity field alone does not uniquely establish finite-span current closure or quantitative far-field \\(\\mathbf b\\).\n\n\n\n\n\n\n\n\n\nImportantMinimum deliverables\n\n\n\n\nBoth groups: independent Python code; diffusion/Poiseuille/cavity tests; benchmark wake; mesh and time-step independence; velocity plots.\nElectromagnetics: independently verified potential/current solver, documented field orientation and closure model; induced-field maps, time series and spectra. Do not interpret an unclosed 2D model as a validated submarine-detection prediction.\nResearch: Publication requires novelty beyond solver development and benchmark replication. Explore all possible directions to publish your works.\nExpansion to 3D is not required in the first stage itself (but may be pursued if time permits). A 3D current-closure model is needed for realistic submarine-detection predictions. So that will be the subject of the consecutive work for both groups.\n\n\n\n}\n\nReferences\n\nSohankar, A., Norberg, C., & Davidson, L. (1998). Low-Reynolds-number flow around a square cylinder at incidence. International Journal for Numerical Methods in Fluids. DOI.\nSohankar, A. (2012). A numerical investigation of the flow over a pair of identical square cylinders in a tandem arrangement. International Journal for Numerical Methods in Fluids. DOI. (Additional numerical-method reference; not a direct rectangular-cylinder benchmark.)\nHuang, B., et al. (2024). Far-field characteristics and evolutions of electromagnetic field induced by the wake of underwater vehicles. Applied Ocean Research, 145, 103933. DOI.",
+    "crumbs": [
+      "Home",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Two Problem Statements</span>"
+    ]
+  }
+]

@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Abhijith M S">
+
+<title>Mathematical, Physical and Numerical Foundations – Modeling of Underwater Marine Vehicles</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./chapter2.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-caf56496a9e87c501f499d2de4560998.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Modeling of Underwater Marine Vehicles</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./chapter1.html"> 
+<span class="menu-text">Chapter 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./chapter2.html"> 
+<span class="menu-text">Chapter 2</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./problemStatements.html"> 
+<span class="menu-text">Problem Statements</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./chapter1.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Mathematical, Physical and Numerical Foundations</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development Projects</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapter1.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Mathematical, Physical and Numerical Foundations</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapter2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./problemStatements.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Two Problem Statements</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#from-a-physical-fluid-to-a-mathematical-model" id="toc-from-a-physical-fluid-to-a-mathematical-model" class="nav-link active" data-scroll-target="#from-a-physical-fluid-to-a-mathematical-model">From a physical fluid to a mathematical model</a>
+  <ul class="collapse">
+  <li><a href="#what-is-computational-fluid-dynamics" id="toc-what-is-computational-fluid-dynamics" class="nav-link" data-scroll-target="#what-is-computational-fluid-dynamics">What is computational fluid dynamics?</a></li>
+  <li><a href="#continuum-hypothesis-and-fluid-properties" id="toc-continuum-hypothesis-and-fluid-properties" class="nav-link" data-scroll-target="#continuum-hypothesis-and-fluid-properties">Continuum hypothesis and fluid properties</a></li>
+  <li><a href="#eulerian-and-lagrangian-descriptions" id="toc-eulerian-and-lagrangian-descriptions" class="nav-link" data-scroll-target="#eulerian-and-lagrangian-descriptions">Eulerian and Lagrangian descriptions</a></li>
+  </ul></li>
+  <li><a href="#mathematical-tools-needed-for-cfd" id="toc-mathematical-tools-needed-for-cfd" class="nav-link" data-scroll-target="#mathematical-tools-needed-for-cfd">Mathematical tools needed for CFD</a>
+  <ul class="collapse">
+  <li><a href="#scalars-vectors-and-second-order-tensors" id="toc-scalars-vectors-and-second-order-tensors" class="nav-link" data-scroll-target="#scalars-vectors-and-second-order-tensors">Scalars, vectors and second-order tensors</a></li>
+  <li><a href="#gradient-divergence-and-laplacian" id="toc-gradient-divergence-and-laplacian" class="nav-link" data-scroll-target="#gradient-divergence-and-laplacian">Gradient, divergence and Laplacian</a></li>
+  <li><a href="#curl-and-vorticity" id="toc-curl-and-vorticity" class="nav-link" data-scroll-target="#curl-and-vorticity">Curl and vorticity</a></li>
+  <li><a href="#product-rule-and-divergence-theorem" id="toc-product-rule-and-divergence-theorem" class="nav-link" data-scroll-target="#product-rule-and-divergence-theorem">Product rule and divergence theorem</a></li>
+  </ul></li>
+  <li><a href="#the-material-derivative-why-convection-appears" id="toc-the-material-derivative-why-convection-appears" class="nav-link" data-scroll-target="#the-material-derivative-why-convection-appears">The material derivative: why convection appears</a>
+  <ul class="collapse">
+  <li><a href="#example-steady-accelerating-flow" id="toc-example-steady-accelerating-flow" class="nav-link" data-scroll-target="#example-steady-accelerating-flow">Example: steady accelerating flow</a></li>
+  </ul></li>
+  <li><a href="#conservation-laws-from-moving-systems-to-fixed-volumes" id="toc-conservation-laws-from-moving-systems-to-fixed-volumes" class="nav-link" data-scroll-target="#conservation-laws-from-moving-systems-to-fixed-volumes">Conservation laws: from moving systems to fixed volumes</a>
+  <ul class="collapse">
+  <li><a href="#extensive-and-intensive-properties" id="toc-extensive-and-intensive-properties" class="nav-link" data-scroll-target="#extensive-and-intensive-properties">Extensive and intensive properties</a></li>
+  <li><a href="#reynolds-transport-theorem" id="toc-reynolds-transport-theorem" class="nav-link" data-scroll-target="#reynolds-transport-theorem">Reynolds transport theorem</a></li>
+  </ul></li>
+  <li><a href="#derivation-of-conservation-of-mass" id="toc-derivation-of-conservation-of-mass" class="nav-link" data-scroll-target="#derivation-of-conservation-of-mass">Derivation of conservation of mass</a></li>
+  <li><a href="#derivation-of-conservation-of-linear-momentum" id="toc-derivation-of-conservation-of-linear-momentum" class="nav-link" data-scroll-target="#derivation-of-conservation-of-linear-momentum">Derivation of conservation of linear momentum</a>
+  <ul class="collapse">
+  <li><a href="#newtons-second-law-for-a-fluid-system" id="toc-newtons-second-law-for-a-fluid-system" class="nav-link" data-scroll-target="#newtons-second-law-for-a-fluid-system">Newton’s second law for a fluid system</a></li>
+  <li><a href="#pressure-and-viscous-stress" id="toc-pressure-and-viscous-stress" class="nav-link" data-scroll-target="#pressure-and-viscous-stress">Pressure and viscous stress</a></li>
+  <li><a href="#the-dimensional-incompressible-navierstokes-equations" id="toc-the-dimensional-incompressible-navierstokes-equations" class="nav-link" data-scroll-target="#the-dimensional-incompressible-navierstokes-equations">The dimensional incompressible Navier–Stokes equations</a></li>
+  </ul></li>
+  <li><a href="#nondimensionalization-the-convention-used-in-every-solver" id="toc-nondimensionalization-the-convention-used-in-every-solver" class="nav-link" data-scroll-target="#nondimensionalization-the-convention-used-in-every-solver">Nondimensionalization: the convention used in every solver</a>
+  <ul class="collapse">
+  <li><a href="#characteristic-scales" id="toc-characteristic-scales" class="nav-link" data-scroll-target="#characteristic-scales">Characteristic scales</a></li>
+  <li><a href="#sec-ns" id="toc-sec-ns" class="nav-link" data-scroll-target="#sec-ns">Final nondimensional equations</a></li>
+  <li><a href="#conservative-form-for-finite-volumes" id="toc-conservative-form-for-finite-volumes" class="nav-link" data-scroll-target="#conservative-form-for-finite-volumes">Conservative form for finite volumes</a></li>
+  <li><a href="#physical-interpretation-of-reynolds-number" id="toc-physical-interpretation-of-reynolds-number" class="nav-link" data-scroll-target="#physical-interpretation-of-reynolds-number">Physical interpretation of Reynolds number</a></li>
+  </ul></li>
+  <li><a href="#boundary-conditions-and-the-lid-driven-cavity" id="toc-boundary-conditions-and-the-lid-driven-cavity" class="nav-link" data-scroll-target="#boundary-conditions-and-the-lid-driven-cavity">Boundary conditions and the lid-driven cavity</a></li>
+  <li><a href="#how-a-differential-equation-becomes-a-finite-volume-equation" id="toc-how-a-differential-equation-becomes-a-finite-volume-equation" class="nav-link" data-scroll-target="#how-a-differential-equation-becomes-a-finite-volume-equation">How a differential equation becomes a finite-volume equation</a>
+  <ul class="collapse">
+  <li><a href="#the-general-nondimensional-transport-equation" id="toc-the-general-nondimensional-transport-equation" class="nav-link" data-scroll-target="#the-general-nondimensional-transport-equation">The general nondimensional transport equation</a></li>
+  <li><a href="#cell-geometry-on-a-non-uniform-cartesian-mesh" id="toc-cell-geometry-on-a-non-uniform-cartesian-mesh" class="nav-link" data-scroll-target="#cell-geometry-on-a-non-uniform-cartesian-mesh">Cell geometry on a non-uniform Cartesian mesh</a></li>
+  <li><a href="#the-discrete-diffusion-flux" id="toc-the-discrete-diffusion-flux" class="nav-link" data-scroll-target="#the-discrete-diffusion-flux">The discrete diffusion flux</a></li>
+  </ul></li>
+  <li><a href="#numerical-approximations-and-errors" id="toc-numerical-approximations-and-errors" class="nav-link" data-scroll-target="#numerical-approximations-and-errors">Numerical approximations and errors</a>
+  <ul class="collapse">
+  <li><a href="#taylor-series-and-first-derivatives" id="toc-taylor-series-and-first-derivatives" class="nav-link" data-scroll-target="#taylor-series-and-first-derivatives">Taylor series and first derivatives</a></li>
+  <li><a href="#consistency-stability-convergence-and-conservation" id="toc-consistency-stability-convergence-and-conservation" class="nav-link" data-scroll-target="#consistency-stability-convergence-and-conservation">Consistency, stability, convergence and conservation</a></li>
+  <li><a href="#residuals-and-iterative-error" id="toc-residuals-and-iterative-error" class="nav-link" data-scroll-target="#residuals-and-iterative-error">Residuals and iterative error</a></li>
+  </ul></li>
+  <li><a href="#python-laboratory-first-numerical-checks" id="toc-python-laboratory-first-numerical-checks" class="nav-link" data-scroll-target="#python-laboratory-first-numerical-checks">Python laboratory: first numerical checks</a>
+  <ul class="collapse">
+  <li><a href="#set-up-the-environment" id="toc-set-up-the-environment" class="nav-link" data-scroll-target="#set-up-the-environment">Set up the environment</a></li>
+  <li><a href="#experiment-1-verify-the-order-of-finite-differences" id="toc-experiment-1-verify-the-order-of-finite-differences" class="nav-link" data-scroll-target="#experiment-1-verify-the-order-of-finite-differences">Experiment 1: verify the order of finite differences</a></li>
+  <li><a href="#experiment-2-generate-and-audit-a-non-uniform-grid" id="toc-experiment-2-generate-and-audit-a-non-uniform-grid" class="nav-link" data-scroll-target="#experiment-2-generate-and-audit-a-non-uniform-grid">Experiment 2: generate and audit a non-uniform grid</a></li>
+  <li><a href="#experiment-3-verify-face-interpolation-on-unequal-cells" id="toc-experiment-3-verify-face-interpolation-on-unequal-cells" class="nav-link" data-scroll-target="#experiment-3-verify-face-interpolation-on-unequal-cells">Experiment 3: verify face interpolation on unequal cells</a></li>
+  </ul></li>
+  <li><a href="#what-the-simple-solver-will-eventually-compute" id="toc-what-the-simple-solver-will-eventually-compute" class="nav-link" data-scroll-target="#what-the-simple-solver-will-eventually-compute">What the SIMPLE solver will eventually compute</a></li>
+  <li><a href="#worked-conceptual-questions" id="toc-worked-conceptual-questions" class="nav-link" data-scroll-target="#worked-conceptual-questions">Worked conceptual questions</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-title">Mathematical, Physical and Numerical Foundations</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<p class="subtitle lead">Preparing to build a nondimensional finite-volume Navier–Stokes solver</p>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Abhijith M S <a href="mailto:abhijith.ms@manipal.edu" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Manipal Academy of Higher Education Bengaluru
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- # Why this chapter matters {#sec-motivation} -->
+<p>The intention of this chapter is to provide a review of the mathematical, physical and numerical concepts that will be used in later chapters. The reader should be able to answer the following questions after reading this chapter:</p>
+<p><em>(Please refer a standard textbook for more details on the topics covered in this chapter. The contents may contain some mistakes, so please verify the contents with standard textbooks. Also kindly inform the author if you find any mistakes in the contents. Notes prepared from the <a href="https://nptel.ac.in/courses/112106294">NPTEL course titled “Computational Fluid Dynamics using Finite Volume Method”</a>, Prof.&nbsp;Kameswararao Anupindi, IIT Madras.)</em></p>
+<ol type="1">
+<li>Explain the continuum, Newtonian-fluid and incompressibility assumptions.</li>
+<li>Use vector calculus and the material derivative in Cartesian coordinates.</li>
+<li>Derive conservation of mass and momentum from control-volume balances.</li>
+<li>Derive the incompressible Navier–Stokes equations from the stress tensor.</li>
+<li>Nondimensionalize the equations using a characteristic length and speed.</li>
+<li>Explain the difference between differential and conservative forms.</li>
+<li>Recognize the geometric and numerical operations required by a finite-volume solver.</li>
+<li>Use Python to test numerical derivatives and basic conservation identities.</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Notation used throughout the course
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A tilde denotes a <strong>dimensional</strong> quantity, for example <span class="math inline">\(\tilde{x}\)</span> (in meters) or <span class="math inline">\(\tilde{u}\)</span> (in m/s). Symbols without tildes denote <strong>nondimensional</strong> quantities after the nondimensionalization section. The operator <span class="math inline">\(\frac{\partial}{\partial x}\)</span> is always written explicitly. The symbol <span class="math inline">\(\mu\)</span> denotes dynamic viscosity, <span class="math inline">\(\rho\)</span> density, and <span class="math inline">\(\nu=\mu/\rho\)</span> kinematic viscosity. The letter <span class="math inline">\(p\)</span> denotes nondimensional pressure after scaling.</p>
+</div>
+</div>
+<section id="from-a-physical-fluid-to-a-mathematical-model" class="level1">
+<h1>From a physical fluid to a mathematical model</h1>
+<section id="what-is-computational-fluid-dynamics" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-computational-fluid-dynamics">What is computational fluid dynamics?</h2>
+<p>Computational fluid dynamics (CFD) replaces a continuum flow problem with a finite collection of algebraic equations. The process involves four distinct models:</p>
+<ul>
+<li><strong>Physical model:</strong> the actual fluid, its properties and the flow domain.</li>
+<li><strong>Mathematical model:</strong> differential equations, boundary conditions and initial conditions.</li>
+<li><strong>Discrete model:</strong> finite-volume control volumes, face fluxes, and algebraic equations.</li>
+<li><strong>Computational model:</strong> a computer program that implements the discrete model and produces a solution.</li>
+</ul>
+</section>
+<section id="continuum-hypothesis-and-fluid-properties" class="level2">
+<h2 class="anchored" data-anchor-id="continuum-hypothesis-and-fluid-properties">Continuum hypothesis and fluid properties</h2>
+<p>At the scale of the intended simulation, assume fluid properties vary smoothly over space and time. Density <span class="math inline">\(\rho\)</span> has units <span class="math inline">\(\mathrm{kg\,m^{-3}}\)</span>, dynamic viscosity <span class="math inline">\(\mu\)</span> has units <span class="math inline">\(\mathrm{Pa\,s}\)</span>, and kinematic viscosity <span class="math inline">\(\nu=\mu/\rho\)</span> has units <span class="math inline">\(\mathrm{m^2\,s^{-1}}\)</span>. A <strong>Newtonian fluid</strong> has viscous stress linearly related to the local rate of deformation. A <strong>constant-density incompressible model</strong> assumes <span class="math inline">\(\rho\)</span> is spatially and temporally constant; this is the model used for our laminar incompressible solver.</p>
+<p>A flow can be unsteady while remaining incompressible. Conversely, incompressibility is not the same as setting every velocity derivative to zero: it imposes a particular sum of derivatives.</p>
+</section>
+<section id="eulerian-and-lagrangian-descriptions" class="level2">
+<h2 class="anchored" data-anchor-id="eulerian-and-lagrangian-descriptions">Eulerian and Lagrangian descriptions</h2>
+<p>The Lagrangian description follows a moving fluid particle. The Eulerian description observes the velocity field <span class="math inline">\(\tilde{\mathbf u}(\tilde{\mathbf x},\tilde t)\)</span> at fixed spatial positions. A finite-volume solver generally uses the Eulerian description: the mesh is fixed and fluid passes through its faces.</p>
+</section>
+</section>
+<section id="mathematical-tools-needed-for-cfd" class="level1">
+<h1>Mathematical tools needed for CFD</h1>
+<section id="scalars-vectors-and-second-order-tensors" class="level2">
+<h2 class="anchored" data-anchor-id="scalars-vectors-and-second-order-tensors">Scalars, vectors and second-order tensors</h2>
+<p>Pressure is a scalar; velocity is a vector <span class="math inline">\(\tilde{\mathbf u}=\tilde u\mathbf i_x+\tilde v\mathbf i_y+\tilde w\mathbf i_z\)</span>. Stress is a second-order tensor, represented by a <span class="math inline">\(3\times3\)</span> matrix. Its component <span class="math inline">\(\tilde\sigma_{ij}\)</span> is the <span class="math inline">\(i\)</span>-component of traction on a surface whose outward normal is in direction <span class="math inline">\(j\)</span>.</p>
+</section>
+<section id="gradient-divergence-and-laplacian" class="level2">
+<h2 class="anchored" data-anchor-id="gradient-divergence-and-laplacian">Gradient, divergence and Laplacian</h2>
+<p>For a scalar <span class="math inline">\(\phi\)</span>,</p>
+<p><span class="math display">\[
+\nabla\phi=\mathbf i_x\frac{\partial\phi}{\partial x}+\mathbf i_y\frac{\partial\phi}{\partial y}+\mathbf i_z\frac{\partial\phi}{\partial z}.
+\]</span></p>
+<p>For a velocity field,</p>
+<p><span class="math display">\[
+\nabla\cdot\mathbf u=\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}+\frac{\partial w}{\partial z}.
+\]</span></p>
+<p>For a scalar,</p>
+<p><span class="math display">\[
+\nabla^2\phi=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}.
+\]</span></p>
+</section>
+<section id="curl-and-vorticity" class="level2">
+<h2 class="anchored" data-anchor-id="curl-and-vorticity">Curl and vorticity</h2>
+<p>Vorticity is <span class="math inline">\(\mathbf \omega=\nabla\times\mathbf u\)</span>. For two-dimensional motion, its out-of-plane component is</p>
+<p><span class="math display">\[
+\omega_z=\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}.
+\]</span></p>
+<p>Vorticity is useful when interpreting recirculation in the lid-driven cavity, but it is not a substitute for satisfying momentum and continuity.</p>
+</section>
+<section id="product-rule-and-divergence-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="product-rule-and-divergence-theorem">Product rule and divergence theorem</h2>
+<p>For scalar <span class="math inline">\(\phi\)</span> and vector <span class="math inline">\(\mathbf a\)</span>,</p>
+<p><span class="math display">\[
+\nabla\cdot(\phi\mathbf a)=\mathbf a\cdot\nabla\phi+\phi\nabla\cdot\mathbf a.
+\]</span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Gauss Divergence Theorem
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The divergence theorem converts a volume integral to the outward flux through its boundary:</p>
+<p><span class="math display">\[
+\int_V\nabla\cdot\mathbf a\,dV=\int_{\partial V}\mathbf a\cdot\mathbf n\,dA.
+\]</span></p>
+<p>This identity is the mathematical foundation of finite-volume discretization: <strong>volume change is balanced by flux through faces</strong>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="the-material-derivative-why-convection-appears" class="level1">
+<h1>The material derivative: why convection appears</h1>
+<p>Consider a scalar <span class="math inline">\(\tilde\phi(\tilde x,\tilde y,\tilde z,\tilde t)\)</span> observed along a moving fluid particle. Applying the chain rule,</p>
+<p><span class="math display">\[
+\frac{D\tilde\phi}{D\tilde t}=\frac{\partial\tilde\phi}{\partial\tilde t}+\frac{d\tilde x}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde x}+\frac{d\tilde y}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde y}+\frac{d\tilde z}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde z}.
+\]</span></p>
+<p>Since particle coordinates change with the fluid velocity,</p>
+<p><span class="math display">\[
+\boxed{\frac{D\tilde\phi}{D\tilde t}=\frac{\partial\tilde\phi}{\partial\tilde t}+\tilde u\frac{\partial\tilde\phi}{\partial\tilde x}+\tilde v\frac{\partial\tilde\phi}{\partial\tilde y}+\tilde w\frac{\partial\tilde\phi}{\partial\tilde z}.}
+\]</span></p>
+<p>For <span class="math inline">\(\tilde\phi=\tilde u\)</span>, the left side is the acceleration of a fluid particle in the <span class="math inline">\(x\)</span> direction. The first term is <strong>local acceleration</strong>, while the remaining terms are <strong>convective acceleration</strong>. Even a steady flow can have nonzero particle acceleration when velocity varies spatially.</p>
+<section id="example-steady-accelerating-flow" class="level2 callout-example">
+<h2 class="anchored" data-anchor-id="example-steady-accelerating-flow">Example: steady accelerating flow</h2>
+<p>Let <span class="math inline">\(u=x\)</span>, <span class="math inline">\(v=0\)</span> in nondimensional coordinates. Then <span class="math inline">\(\frac{\partial u}{\partial t}=0\)</span> but <span class="math inline">\(u\frac{\partial u}{\partial x}=x\)</span>. A particle accelerates as it moves through a spatially varying velocity field. This illustrative field is not incompressible because <span class="math inline">\(\nabla\cdot\mathbf u=1\)</span>.</p>
+</section>
+</section>
+<section id="conservation-laws-from-moving-systems-to-fixed-volumes" class="level1">
+<h1>Conservation laws: from moving systems to fixed volumes</h1>
+<section id="extensive-and-intensive-properties" class="level2">
+<h2 class="anchored" data-anchor-id="extensive-and-intensive-properties">Extensive and intensive properties</h2>
+<p>An extensive quantity <span class="math inline">\(B\)</span> is associated with the total material in a system. Its corresponding specific property is <span class="math inline">\(b=B/m\)</span>. For example, mass has <span class="math inline">\(b=1\)</span>; linear momentum has <span class="math inline">\(b=\tilde{\mathbf u}\)</span>.</p>
+</section>
+<section id="reynolds-transport-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="reynolds-transport-theorem">Reynolds transport theorem</h2>
+<p>For a fixed control volume <span class="math inline">\(V\)</span> with outward unit normal <span class="math inline">\(\mathbf n\)</span>, the Reynolds transport theorem states</p>
+<p><span class="math display">\[
+\frac{dB_{\mathrm{system}}}{d\tilde t}=\frac{\partial}{\partial\tilde t}\int_V\rho b\,dV+\int_{\partial V}\rho b(\tilde{\mathbf u}\cdot\mathbf n)\,dA.
+\]</span></p>
+<p>The first term measures accumulation inside the fixed volume. The second is net outward transport across its boundary. An outward normal velocity contributes positively; inward flow contributes negatively. This sign convention must be preserved in every finite-volume equation.</p>
+<p>For a moving or deforming control volume, replace <span class="math inline">\(\tilde{\mathbf u}\)</span> in the flux term by the relative velocity <span class="math inline">\(\tilde{\mathbf u}-\tilde{\mathbf u}_{CV}\)</span>; but we will try to limit to cases involving <span class="math inline">\(\tilde{\mathbf u}_{CV}=0\)</span>.</p>
+</section>
+</section>
+<section id="derivation-of-conservation-of-mass" class="level1">
+<h1>Derivation of conservation of mass</h1>
+<p>Mass is conserved, so <span class="math inline">\(d m_{\mathrm{system}}/d\tilde t=0\)</span>. Taking <span class="math inline">\(b=1\)</span> in the Reynolds transport theorem,</p>
+<p><span class="math display">\[
+\frac{\partial}{\partial\tilde t}\int_V\rho\,dV+\int_{\partial V}\rho\tilde{\mathbf u}\cdot\mathbf n\,dA=0.
+\]</span></p>
+<p>Apply the divergence theorem to the surface integral:</p>
+<p><span class="math display">\[
+\int_V\left[\frac{\partial\rho}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u})\right]dV=0.
+\]</span></p>
+<p>Because this holds for an arbitrary sufficiently small control volume, the integrand vanishes:</p>
+<p><span class="math display">\[
+\boxed{\frac{\partial\rho}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u})=0.}
+\]</span></p>
+<p>Expanding the divergence gives</p>
+<p><span class="math display">\[
+\frac{D\rho}{D\tilde t}+\rho\nabla\cdot\tilde{\mathbf u}=0.
+\]</span></p>
+<p>For constant density, <span class="math inline">\(D\rho/D\tilde t=0\)</span>, and hence</p>
+<p><span class="math display">\[
+\boxed{\frac{\partial\tilde u}{\partial\tilde x}+\frac{\partial\tilde v}{\partial\tilde y}+\frac{\partial\tilde w}{\partial\tilde z}=0.}
+\]</span></p>
+<p>In two dimensions the <span class="math inline">\(z\)</span> term is absent. This equation constrains the velocity field; it does <strong>not</strong> directly specify pressure.</p>
+</section>
+<section id="derivation-of-conservation-of-linear-momentum" class="level1">
+<h1>Derivation of conservation of linear momentum</h1>
+<section id="newtons-second-law-for-a-fluid-system" class="level2">
+<h2 class="anchored" data-anchor-id="newtons-second-law-for-a-fluid-system">Newton’s second law for a fluid system</h2>
+<p>For a material system, the rate of change of linear momentum equals the sum of external forces:</p>
+<p><span class="math display">\[
+\frac{d}{d\tilde t}\int_{\mathrm{system}}\rho\tilde{\mathbf u}\,dV=\mathbf F_{\mathrm{surface}}+\mathbf F_{\mathrm{body}}.
+\]</span></p>
+<p>Surface traction on a plane with outward normal <span class="math inline">\(\mathbf n\)</span> is <span class="math inline">\(\tilde{\mathbf \sigma}\cdot\mathbf n\)</span>, where <span class="math inline">\(\tilde{\mathbf\sigma}\)</span> is the Cauchy stress tensor. Body force per unit mass is <span class="math inline">\(\tilde{\mathbf f}\)</span>. For a fixed control volume,</p>
+<p><span class="math display">\[
+\frac{\partial}{\partial\tilde t}\int_V\rho\tilde{\mathbf u}\,dV+\int_{\partial V}\rho\tilde{\mathbf u}(\tilde{\mathbf u}\cdot\mathbf n)\,dA=\int_{\partial V}\tilde{\mathbf\sigma}\cdot\mathbf n\,dA+\int_V\rho\tilde{\mathbf f}\,dV.
+\]</span></p>
+<p>Applying the divergence theorem and localization yields the conservative differential equation</p>
+<p><span class="math display">\[
+\boxed{\frac{\partial(\rho\tilde{\mathbf u})}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u}\otimes\tilde{\mathbf u})=\nabla\cdot\tilde{\mathbf\sigma}+\rho\tilde{\mathbf f}.}
+\]</span></p>
+<p>Here <span class="math inline">\(\otimes\)</span> denotes the outer product. Use the continuity equation and the product rule to obtain the material-acceleration form</p>
+<p><span class="math display">\[
+\rho\left(\frac{\partial\tilde{\mathbf u}}{\partial\tilde t}+\tilde{\mathbf u}\cdot\nabla\tilde{\mathbf u}\right)=\nabla\cdot\tilde{\mathbf\sigma}+\rho\tilde{\mathbf f}.
+\]</span></p>
+</section>
+<section id="pressure-and-viscous-stress" class="level2">
+<h2 class="anchored" data-anchor-id="pressure-and-viscous-stress">Pressure and viscous stress</h2>
+<p>Separate the stress tensor into isotropic pressure and deviatoric viscous stress:</p>
+<p><span class="math display">\[
+\tilde{\mathbf\sigma}=-\tilde p\mathbf I+\tilde{\mathbf\tau}.
+\]</span></p>
+<p>For a Newtonian fluid,</p>
+<p><span class="math display">\[
+\tilde{\mathbf\tau}=2\mu\tilde{\mathbf D}+\lambda(\nabla\cdot\tilde{\mathbf u})\mathbf I,
+\qquad
+\tilde{\mathbf D}=\frac12\left[\nabla\tilde{\mathbf u}+(\nabla\tilde{\mathbf u})^T\right].
+\]</span></p>
+<p>The second-viscosity coefficient <span class="math inline">\(\lambda\)</span> is immaterial to the present incompressible constant-density model because <span class="math inline">\(\nabla\cdot\tilde{\mathbf u}=0\)</span>. In Cartesian coordinates with constant <span class="math inline">\(\mu\)</span>,</p>
+<p><span class="math display">\[
+\nabla\cdot\tilde{\mathbf \tau}=\mu\nabla^2\tilde{\mathbf u}
+\]</span></p>
+<p>for divergence-free flow. To see why, write <span class="math inline">\(\nabla\cdot[\nabla\tilde{\mathbf u}+(\nabla\tilde{\mathbf u})^T]=\nabla^2\tilde{\mathbf u}+\nabla(\nabla\cdot\tilde{\mathbf u})\)</span>; the second term vanishes.</p>
+</section>
+<section id="the-dimensional-incompressible-navierstokes-equations" class="level2">
+<h2 class="anchored" data-anchor-id="the-dimensional-incompressible-navierstokes-equations">The dimensional incompressible Navier–Stokes equations</h2>
+<p>Combining the previous results,</p>
+<p><span class="math display">\[
+\boxed{\rho\left(\frac{\partial\tilde{\mathbf u}}{\partial\tilde t}+\tilde{\mathbf u}\cdot\nabla\tilde{\mathbf u}\right)=-\nabla\tilde p+\mu\nabla^2\tilde{\mathbf u}+\rho\tilde{\mathbf f}.}
+\]</span></p>
+<p>For the cavity solver we neglect body forces, assume constant <span class="math inline">\(\rho\)</span> and <span class="math inline">\(\mu\)</span>, and consider two-dimensional motion. The dimensional <span class="math inline">\(x\)</span>-momentum equation becomes</p>
+<p><span class="math display">\[
+\rho\left(\frac{\partial\tilde u}{\partial\tilde t}+\tilde u\frac{\partial\tilde u}{\partial\tilde x}+\tilde v\frac{\partial\tilde u}{\partial\tilde y}\right)=-\frac{\partial\tilde p}{\partial\tilde x}+\mu\left(\frac{\partial^2\tilde u}{\partial\tilde x^2}+\frac{\partial^2\tilde u}{\partial\tilde y^2}\right).
+\]</span></p>
+<p>The <span class="math inline">\(y\)</span>-momentum equation follows by exchanging <span class="math inline">\(u\)</span> with <span class="math inline">\(v\)</span> and the pressure derivative direction accordingly.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Scope of the derived equation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The simplified viscous Laplacian is valid here because viscosity is constant and velocity is divergence-free. For variable-viscosity fluids, non-Newtonian fluids, compressible flow or turbulence models, the constitutive and transport terms must be reconsidered.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="nondimensionalization-the-convention-used-in-every-solver" class="level1">
+<h1>Nondimensionalization: the convention used in every solver</h1>
+<section id="characteristic-scales" class="level2">
+<h2 class="anchored" data-anchor-id="characteristic-scales">Characteristic scales</h2>
+<p>Choose a reference length <span class="math inline">\(L\)</span>, speed <span class="math inline">\(U\)</span>, and density <span class="math inline">\(\rho_0\)</span> (equal to the constant fluid density here). Introduce</p>
+<p><span class="math display">\[
+x=\frac{\tilde x}{L},\quad y=\frac{\tilde y}{L},\quad t=\frac{U\tilde t}{L},\quad u=\frac{\tilde u}{U},\quad v=\frac{\tilde v}{U},\quad p=\frac{\tilde p-\tilde p_{ref}}{\rho_0U^2}.
+\]</span></p>
+<p>The reference pressure <span class="math inline">\(\tilde p_{ref}\)</span> is arbitrary for the closed incompressible cavity: only pressure gradients enter the momentum equations. By the chain rule,</p>
+<p><span class="math display">\[
+\frac{\partial\tilde u}{\partial\tilde t}=\frac{U^2}{L}\frac{\partial u}{\partial t},\qquad
+\frac{\partial\tilde u}{\partial\tilde x}=\frac{U}{L}\frac{\partial u}{\partial x},\qquad
+\frac{\partial^2\tilde u}{\partial\tilde x^2}=\frac{U}{L^2}\frac{\partial^2u}{\partial x^2},\qquad
+\frac{\partial\tilde p}{\partial\tilde x}=\frac{\rho_0U^2}{L}\frac{\partial p}{\partial x}.
+\]</span></p>
+<p>Substitute into dimensional momentum and divide by <span class="math inline">\(\rho_0U^2/L\)</span>:</p>
+<p><span class="math display">\[
+\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{\partial p}{\partial x}+\frac{\mu}{\rho_0UL}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right).
+\]</span></p>
+<p>Define the Reynolds number</p>
+<p><span class="math display">\[
+\boxed{Re=\frac{\rho_0UL}{\mu}=\frac{UL}{\nu}.}
+\]</span></p>
+</section>
+<section id="sec-ns" class="level2">
+<h2 class="anchored" data-anchor-id="sec-ns">Final nondimensional equations</h2>
+<p>These are the equations implemented in later chapters:</p>
+<p><strong>Continuity</strong></p>
+<p><span class="math display">\[
+\boxed{\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0.}
+\]</span></p>
+<p><strong>X-momentum</strong></p>
+<p><span class="math display">\[
+\boxed{\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{\partial p}{\partial x}+\frac{1}{Re}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right).}
+\]</span></p>
+<p><strong>Y-momentum</strong></p>
+<p><span class="math display">\[
+\boxed{\frac{\partial v}{\partial t}+u\frac{\partial v}{\partial x}+v\frac{\partial v}{\partial y}=-\frac{\partial p}{\partial y}+\frac{1}{Re}\left(\frac{\partial^2v}{\partial x^2}+\frac{\partial^2v}{\partial y^2}\right).}
+\]</span></p>
+<p>For the steady solver, set the time derivatives to zero. <strong>Steady flow does not imply zero convection</strong>.</p>
+</section>
+<section id="conservative-form-for-finite-volumes" class="level2">
+<h2 class="anchored" data-anchor-id="conservative-form-for-finite-volumes">Conservative form for finite volumes</h2>
+<p>Using <span class="math inline">\(\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0\)</span>,</p>
+<p><span class="math display">\[
+\frac{\partial u}{\partial t}+\frac{\partial(u^2)}{\partial x}+\frac{\partial(uv)}{\partial y}=-\frac{\partial p}{\partial x}+\frac{1}{Re}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right),
+\]</span></p>
+<p><span class="math display">\[
+\frac{\partial v}{\partial t}+\frac{\partial(uv)}{\partial x}+\frac{\partial(v^2)}{\partial y}=-\frac{\partial p}{\partial y}+\frac{1}{Re}\left(\frac{\partial^2v}{\partial x^2}+\frac{\partial^2v}{\partial y^2}\right).
+\]</span></p>
+<p>For example,</p>
+<p><span class="math display">\[
+\frac{\partial(u^2)}{\partial x}+\frac{\partial(uv)}{\partial y}=u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}+u\left(\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}\right).
+\]</span></p>
+<p>The last term vanishes for a divergence-free velocity field. At the discrete level, conservation is best enforced through <strong>shared face fluxes</strong>, not by assuming every algebraic identity remains exact after approximation.</p>
+</section>
+<section id="physical-interpretation-of-reynolds-number" class="level2">
+<h2 class="anchored" data-anchor-id="physical-interpretation-of-reynolds-number">Physical interpretation of Reynolds number</h2>
+<p><span class="math inline">\(Re\)</span> measures the ratio of inertial to viscous effects for the selected characteristic scales. In the nondimensional momentum equations, <span class="math inline">\(Re\)</span> is inversely proportional to viscous diffusion. Increasing <span class="math inline">\(Re\)</span> does not eliminate viscosity at solid walls (why??); thinner shear layers may require more near-wall resolution.</p>
+</section>
+</section>
+<section id="boundary-conditions-and-the-lid-driven-cavity" class="level1">
+<h1>Boundary conditions and the lid-driven cavity</h1>
+<p>The eventual square cavity occupies <span class="math inline">\(0\le x\le1\)</span>, <span class="math inline">\(0\le y\le1\)</span>. Its upper lid moves right at nondimensional speed <span class="math inline">\(1\)</span>; the other three walls are stationary. The no-slip and no-penetration conditions are</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Boundary</th>
+<th style="text-align: right;"><span class="math inline">\(u\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(v\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Top, <span class="math inline">\(y=1\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td>Bottom, <span class="math inline">\(y=0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="odd">
+<td>Left, <span class="math inline">\(x=0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td>Right, <span class="math inline">\(x=1\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>At the two upper corners, the idealized lid condition is discontinuous relative to the stationary side walls. Numerical implementations must specify a consistent corner treatment and evaluate convergence away from these singular locations. Pressure has no prescribed absolute value; one reference pressure is required to remove the additive null space. The pressure-correction boundary conditions will be derived in Chapter 5 rather than guessed here.</p>
+<p>For a steady solve, an initial velocity and pressure guess is an <strong>iteration starting point</strong>, not a physical initial condition for a time-dependent problem.</p>
+</section>
+<section id="how-a-differential-equation-becomes-a-finite-volume-equation" class="level1">
+<h1>How a differential equation becomes a finite-volume equation</h1>
+<section id="the-general-nondimensional-transport-equation" class="level2">
+<h2 class="anchored" data-anchor-id="the-general-nondimensional-transport-equation">The general nondimensional transport equation</h2>
+<p>For a transported nondimensional scalar <span class="math inline">\(\phi\)</span> with nondimensional diffusivity <span class="math inline">\(\Gamma\)</span> and source <span class="math inline">\(S\)</span>,</p>
+<p><span class="math display">\[
+\frac{\partial\phi}{\partial t}+\nabla\cdot(\mathbf u\phi)=\nabla\cdot(\Gamma\nabla\phi)+S.
+\]</span></p>
+<p>This form is appropriate for a scalar normalized so that its transport equation has the stated unit coefficient on accumulation and convection. The precise <span class="math inline">\(\Gamma\)</span> and <span class="math inline">\(S\)</span> depend on the physical quantity and its scaling. For a momentum component, <span class="math inline">\(\Gamma=1/Re\)</span> and the pressure gradient contributes to <span class="math inline">\(S\)</span>; the staggered momentum control volumes are treated later.</p>
+<p>Integrate over a fixed cell <span class="math inline">\(V_P\)</span>:</p>
+<p><span class="math display">\[
+\frac{\partial}{\partial t}\int_{V_P}\phi\,dV+\int_{\partial V_P}\phi\mathbf u\cdot\mathbf n\,dA=\int_{\partial V_P}\Gamma\nabla\phi\cdot\mathbf n\,dA+\int_{V_P}S\,dV.
+\]</span></p>
+<p>Approximate surface integrals by sums over cell faces:</p>
+<p><span class="math display">\[
+\frac{\partial}{\partial t}(\phi_PV_P)+\sum_f F_f\phi_f=\sum_f\Gamma_f(\nabla\phi)_f\cdot\mathbf n_f A_f+S_PV_P,
+\]</span></p>
+<p>where <span class="math inline">\(F_f=(\mathbf u_f\cdot\mathbf n_f)A_f\)</span> is the <strong>outward signed</strong> volumetric flux for a unit-density nondimensional formulation. At a shared internal face, one cell’s outward flux is the neighbor’s inward flux. This exact cancellation is central to finite-volume conservation.</p>
+</section>
+<section id="cell-geometry-on-a-non-uniform-cartesian-mesh" class="level2">
+<h2 class="anchored" data-anchor-id="cell-geometry-on-a-non-uniform-cartesian-mesh">Cell geometry on a non-uniform Cartesian mesh</h2>
+<p>For a pressure/scalar cell <span class="math inline">\(P=(i,j)\)</span> with vertical faces <span class="math inline">\(x_{i-1/2}\)</span> and <span class="math inline">\(x_{i+1/2}\)</span>,</p>
+<p><span class="math display">\[
+\Delta x_i=x_{i+1/2}-x_{i-1/2},\qquad x_i=\frac{x_{i-1/2}+x_{i+1/2}}{2},
+\]</span></p>
+<p>with analogous definitions for <span class="math inline">\(y\)</span>. For a two-dimensional unit-depth cell,</p>
+<p><span class="math display">\[
+V_P=\Delta x_i\Delta y_j,\qquad A_e=A_w=\Delta y_j,\qquad A_n=A_s=\Delta x_i.
+\]</span></p>
+<p>The distance between adjacent cell centers is <strong>not generally</strong> <span class="math inline">\(\Delta x_i\)</span>:</p>
+<p><span class="math display">\[
+x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2}.
+\]</span></p>
+<p>At a boundary, the distance from a cell center to its wall face is <span class="math inline">\(\Delta x_i/2\)</span>. Distinguish face coordinates, cell centers, and neighbor distances in every Python array.</p>
+</section>
+<section id="the-discrete-diffusion-flux" class="level2">
+<h2 class="anchored" data-anchor-id="the-discrete-diffusion-flux">The discrete diffusion flux</h2>
+<p>For a constant <span class="math inline">\(\Gamma\)</span> and an orthogonal east face,</p>
+<p><span class="math display">\[
+\left(\Gamma\nabla\phi\cdot\mathbf n A\right)_e\approx\Gamma_e A_e\frac{\phi_E-\phi_P}{x_E-x_P}.
+\]</span></p>
+<p>Define <span class="math inline">\(D_e=\Gamma_eA_e/(x_E-x_P)\)</span>. The east diffusive contribution is <span class="math inline">\(D_e(\phi_E-\phi_P)\)</span>. At a prescribed-value wall, replace the neighbor-center distance with the actual wall-to-center distance. Chapter 2 derives the complete coefficient matrix, including boundary rows.</p>
+</section>
+</section>
+<section id="numerical-approximations-and-errors" class="level1">
+<h1>Numerical approximations and errors</h1>
+<section id="taylor-series-and-first-derivatives" class="level2">
+<h2 class="anchored" data-anchor-id="taylor-series-and-first-derivatives">Taylor series and first derivatives</h2>
+<p>For a sufficiently smooth function,</p>
+<p><span class="math display">\[
+\phi(x+h)=\phi(x)+h\frac{\partial\phi}{\partial x}+\frac{h^2}{2}\frac{\partial^2\phi}{\partial x^2}+\frac{h^3}{6}\frac{\partial^3\phi}{\partial x^3}+O(h^4).
+\]</span></p>
+<p>Rearranging gives the forward-difference approximation</p>
+<p><span class="math display">\[
+\frac{\partial\phi}{\partial x}\approx\frac{\phi(x+h)-\phi(x)}{h},\qquad \text{error }O(h).
+\]</span></p>
+<p>Subtract the Taylor expansion at <span class="math inline">\(x-h\)</span> to obtain the centered difference</p>
+<p><span class="math display">\[
+\frac{\partial\phi}{\partial x}\approx\frac{\phi(x+h)-\phi(x-h)}{2h},\qquad \text{error }O(h^2).
+\]</span></p>
+<p>Adding the two expansions and subtracting <span class="math inline">\(2\phi(x)\)</span> yields</p>
+<p><span class="math display">\[
+\frac{\partial^2\phi}{\partial x^2}\approx\frac{\phi(x+h)-2\phi(x)+\phi(x-h)}{h^2},\qquad \text{error }O(h^2).
+\]</span></p>
+<p>These formulas apply to <strong>uniformly spaced points</strong>. On a stretched grid, blindly substituting a single local <span class="math inline">\(h\)</span> can give incorrect coefficients and accuracy claims.</p>
+</section>
+<section id="consistency-stability-convergence-and-conservation" class="level2">
+<h2 class="anchored" data-anchor-id="consistency-stability-convergence-and-conservation">Consistency, stability, convergence and conservation</h2>
+<ul>
+<li><strong>Consistency:</strong> the discrete equation approaches the intended differential equation as mesh spacing and time step decrease.</li>
+<li><strong>Stability:</strong> numerical disturbances do not grow without bound under the applicable discretization and solver conditions.</li>
+<li><strong>Convergence:</strong> the numerical solution approaches the solution of the continuous problem as the discretization is refined, under appropriate assumptions.</li>
+<li><strong>Conservation:</strong> discrete balances preserve quantities through compatible shared-face fluxes.</li>
+</ul>
+<p>Iterative residual convergence is <strong>not</strong> the same as grid convergence. A very small algebraic residual may correspond to a coarse, inaccurate spatial solution.</p>
+</section>
+<section id="residuals-and-iterative-error" class="level2">
+<h2 class="anchored" data-anchor-id="residuals-and-iterative-error">Residuals and iterative error</h2>
+<p>For <span class="math inline">\(A\mathbf x=\mathbf b\)</span>, define the algebraic residual <span class="math inline">\(\mathbf r=\mathbf b-A\mathbf x\)</span>. The error is <span class="math inline">\(\mathbf e=\mathbf x_{exact\ discrete}-\mathbf x\)</span>, and <span class="math inline">\(A\mathbf e=\mathbf r\)</span>. Thus a small residual does not automatically guarantee a small error when the matrix is poorly conditioned. The full solver will monitor momentum and continuity residuals, global conservation and physically meaningful solution changes.</p>
+</section>
+</section>
+<section id="python-laboratory-first-numerical-checks" class="level1">
+<h1>Python laboratory: first numerical checks</h1>
+<p>All quantities in these examples are nondimensional. The snippets can run in Quarto with a Python kernel, or be copied into a Jupyter notebook.</p>
+<section id="set-up-the-environment" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-the-environment">Set up the environment</h2>
+<p>Install dependencies once in your Python environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install numpy scipy matplotlib jupyter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="a60c70ea" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse <span class="im">import</span> diags</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse.linalg <span class="im">import</span> spsolve</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"NumPy version:"</span>, np.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>NumPy version: 2.2.0</code></pre>
+</div>
+</div>
+</section>
+<section id="experiment-1-verify-the-order-of-finite-differences" class="level2">
+<h2 class="anchored" data-anchor-id="experiment-1-verify-the-order-of-finite-differences">Experiment 1: verify the order of finite differences</h2>
+<p>Choose <span class="math inline">\(\phi(x)=\sin(2\pi x)\)</span>. Its exact derivative is <span class="math inline">\(\frac{\partial\phi}{\partial x}=2\pi\cos(2\pi x)\)</span>. At <span class="math inline">\(x=0.3\)</span>, measure the error while reducing <span class="math inline">\(h\)</span>.</p>
+<div id="ae3b6353" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> <span class="fl">0.3</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>hs <span class="op">=</span> <span class="fl">2.0</span> <span class="op">**</span> (<span class="op">-</span>np.arange(<span class="dv">3</span>, <span class="dv">12</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="kw">lambda</span> x: np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> x)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> x0)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>forward <span class="op">=</span> (phi(x0 <span class="op">+</span> hs) <span class="op">-</span> phi(x0)) <span class="op">/</span> hs</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>central <span class="op">=</span> (phi(x0 <span class="op">+</span> hs) <span class="op">-</span> phi(x0 <span class="op">-</span> hs)) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> hs)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>err_f <span class="op">=</span> np.<span class="bu">abs</span>(forward <span class="op">-</span> exact)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>err_c <span class="op">=</span> np.<span class="bu">abs</span>(central <span class="op">-</span> exact)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_f, <span class="st">"o-"</span>, label<span class="op">=</span><span class="st">"Forward difference"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_c, <span class="st">"s-"</span>, label<span class="op">=</span><span class="st">"Central difference"</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_f[<span class="dv">0</span>] <span class="op">*</span> (hs <span class="op">/</span> hs[<span class="dv">0</span>]), <span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Reference slope 1"</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_c[<span class="dv">0</span>] <span class="op">*</span> (hs <span class="op">/</span> hs[<span class="dv">0</span>])<span class="op">**</span><span class="dv">2</span>, <span class="st">":"</span>, label<span class="op">=</span><span class="st">"Reference slope 2"</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Grid spacing h"</span>, ylabel<span class="op">=</span><span class="st">"Absolute derivative error"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">True</span>, which<span class="op">=</span><span class="st">"both"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter1_files/figure-html/cell-3-output-1.png" width="525" height="357" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> reducing <span class="math inline">\(h\)</span> by a factor of two should approximately halve the first-order error and quarter the second-order error while truncation error dominates. Extremely small <span class="math inline">\(h\)</span> eventually introduces floating-point roundoff effects.</p>
+</section>
+<section id="experiment-2-generate-and-audit-a-non-uniform-grid" class="level2">
+<h2 class="anchored" data-anchor-id="experiment-2-generate-and-audit-a-non-uniform-grid">Experiment 2: generate and audit a non-uniform grid</h2>
+<p>Use a symmetric hyperbolic-tangent mapping. The parameter <span class="math inline">\(a=0\)</span> gives a uniform grid; positive <span class="math inline">\(a\)</span> clusters faces near both walls.</p>
+<p><span class="math display">\[
+x_{i+1/2}=\frac12\left[1+\frac{\tanh\left(a\left(\frac{2i}{N}-1\right)\right)}{\tanh(a)}\right],\qquad i=0,\ldots,N.
+\]</span></p>
+<div id="6762ea38" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grid_faces(n, a<span class="op">=</span><span class="fl">0.0</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.linspace(<span class="fl">0.0</span>, <span class="fl">1.0</span>, n <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> np.isclose(a, <span class="fl">0.0</span>):</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> s</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.5</span> <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">+</span> np.tanh(a <span class="op">*</span> (<span class="fl">2.0</span> <span class="op">*</span> s <span class="op">-</span> <span class="fl">1.0</span>)) <span class="op">/</span> np.tanh(a))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>xf <span class="op">=</span> grid_faces(<span class="dv">20</span>, a<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>yf <span class="op">=</span> grid_faces(<span class="dv">14</span>, a<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>xc <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (xf[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> xf[<span class="dv">1</span>:])</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>yc <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (yf[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> yf[<span class="dv">1</span>:])</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>dx, dy <span class="op">=</span> np.diff(xf), np.diff(yf)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.<span class="bu">all</span>(dx <span class="op">&gt;</span> <span class="dv">0</span>) <span class="kw">and</span> np.<span class="bu">all</span>(dy <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(np.<span class="bu">sum</span>(dx[:, <span class="va">None</span>] <span class="op">*</span> dy[<span class="va">None</span>, :]), <span class="fl">1.0</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">5</span>))</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> xf:</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    ax.plot([x, x], [<span class="dv">0</span>, <span class="dv">1</span>], color<span class="op">=</span><span class="st">"steelblue"</span>, linewidth<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> yf:</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    ax.plot([<span class="dv">0</span>, <span class="dv">1</span>], [y, y], color<span class="op">=</span><span class="st">"steelblue"</span>, linewidth<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"x"</span>, ylabel<span class="op">=</span><span class="st">"y"</span>, aspect<span class="op">=</span><span class="st">"equal"</span>, title<span class="op">=</span><span class="st">"Nondimensional stretched Cartesian grid"</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Minimum and maximum cell widths:"</span>, dx.<span class="bu">min</span>(), dx.<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="chapter1_files/figure-html/cell-4-output-1.png" width="438" height="449" class="figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Minimum and maximum cell widths: 0.017176725267736948 0.08224345184547688</code></pre>
+</div>
+</div>
+<p><strong>Check:</strong> explain why <span class="math inline">\(x_{i+1}-x_i\)</span> differs from <span class="math inline">\(\Delta x_i\)</span>, and why the sum of all cell areas must equal one.</p>
+</section>
+<section id="experiment-3-verify-face-interpolation-on-unequal-cells" class="level2">
+<h2 class="anchored" data-anchor-id="experiment-3-verify-face-interpolation-on-unequal-cells">Experiment 3: verify face interpolation on unequal cells</h2>
+<p>For a linear field <span class="math inline">\(\phi(x)=2+3x\)</span>, the geometrically weighted interpolation at a face must reproduce the exact face value:</p>
+<p><span class="math display">\[
+\phi_f=\frac{x_E-x_f}{x_E-x_P}\phi_P+\frac{x_f-x_P}{x_E-x_P}\phi_E.
+\]</span></p>
+<div id="57ff5caf" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="kw">lambda</span> x: <span class="fl">2.0</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">*</span> x</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>xf_internal <span class="op">=</span> xf[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>left <span class="op">=</span> xc[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>right <span class="op">=</span> xc[<span class="dv">1</span>:]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>face_values <span class="op">=</span> ((right <span class="op">-</span> xf_internal) <span class="op">*</span> phi(left)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>               <span class="op">+</span> (xf_internal <span class="op">-</span> left) <span class="op">*</span> phi(right)) <span class="op">/</span> (right <span class="op">-</span> left)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(face_values, phi(xf_internal))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Maximum interpolation error:"</span>, np.<span class="bu">max</span>(np.<span class="bu">abs</span>(face_values <span class="op">-</span> phi(xf_internal))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Maximum interpolation error: 8.881784197001252e-16</code></pre>
+</div>
+</div>
+<p>This exactness test should be retained when the grid and interpolation routines are incorporated into the final solver.</p>
+</section>
+</section>
+<section id="what-the-simple-solver-will-eventually-compute" class="level1">
+<h1>What the SIMPLE solver will eventually compute</h1>
+<p>The steady nondimensional momentum equations can be written schematically as</p>
+<p><span class="math display">\[
+a_Pu_P=\sum_{nb}a_{nb}u_{nb}+b_u-\left(\frac{\partial p}{\partial x}\right)_PV_u,
+\]</span></p>
+<p><span class="math display">\[
+a_Pv_P=\sum_{nb}a_{nb}v_{nb}+b_v-\left(\frac{\partial p}{\partial y}\right)_PV_v.
+\]</span></p>
+<p>The coefficients depend on the momentum control-volume geometry, convection scheme, diffusion and under-relaxation. A guessed pressure field produces provisional velocities that generally violate discrete continuity. SIMPLE derives a pressure correction from this mass imbalance, corrects face velocities and repeats until the coupled equations converge. <strong>The pressure-correction coefficients must be obtained from the discretized momentum equations</strong>; they must not be copied from a time-projection Poisson equation.</p>
+<p>At this stage, the key conceptual chain is:</p>
+<p><span class="math display">\[
+\text{conservation law}\ \longrightarrow\ \text{control-volume balance}\ \longrightarrow\ \text{face fluxes}\ \longrightarrow\ \text{algebraic system}\ \longrightarrow\ \text{verified solution}.
+\]</span></p>
+</section>
+<section id="worked-conceptual-questions" class="level1">
+<h1>Worked conceptual questions</h1>
+<p><strong>Question 1.</strong> Why does <span class="math inline">\(\frac{\partial u}{\partial t}=0\)</span> not imply zero fluid-particle acceleration?<br>
+<strong>Answer.</strong> The material derivative also includes <span class="math inline">\(u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}\)</span>, which can be nonzero in a steady spatially varying field.</p>
+<p><strong>Question 2.</strong> Why does pressure not have a separately prescribed evolution equation in the constant-density incompressible model?<br>
+<strong>Answer.</strong> Pressure acts as a constraint variable whose gradients enforce divergence-free velocity. Pressure–velocity coupling is required to determine it consistently with momentum and continuity.</p>
+<p><strong>Question 3.</strong> Why is the same internal-face flux essential to two adjacent finite volumes?<br>
+<strong>Answer.</strong> It leaves one cell and enters its neighbor with equal magnitude and opposite sign, so internal fluxes cancel when cell balances are summed.</p>
+<p><strong>Question 4.</strong> Why does a fine grid not guarantee an accurate solution?<br>
+<strong>Answer.</strong> The scheme, boundary conditions, solver convergence, physical assumptions and numerical consistency must also be correct; mesh refinement is a test rather than a guarantee.</p>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="CFD Solver Development Projects">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CFD Solver Development Projects</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./chapter2.html" class="pagination-link" aria-label="Chapter 2: Finite Volume Discretization from Scratch">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Chapter 2: Finite Volume Discretization from Scratch</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Mathematical, Physical and Numerical Foundations"</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Preparing to build a nondimensional finite-volume Navier–Stokes solver"</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> </span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - name: "Abhijith M S" </span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">    affiliation: "Manipal Academy of Higher Education Bengaluru"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">    email: "abhijith.ms@manipal.edu"</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="an">number-sections:</span><span class="co"> false</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">#toc: true</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">#toc-depth: 1</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: false</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co">    fig-responsive: true</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co">  echo: true</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="an">jupyter:</span><span class="co"> python3</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- # Why this chapter matters {#sec-motivation} --&gt;</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>The intention of this chapter is to provide a review of the mathematical, physical and numerical concepts that will be used in later chapters. The reader should be able to answer the following questions after reading this chapter:</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>*(Please refer a standard textbook for more details on the topics covered in this chapter. The contents may contain some mistakes, so please verify the contents with standard textbooks. Also kindly inform the author if you find any mistakes in the contents. Notes prepared from the [NPTEL course titled "Computational Fluid Dynamics using Finite Volume Method"](https://nptel.ac.in/courses/112106294), Prof. Kameswararao Anupindi, IIT Madras.)*</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Explain the continuum, Newtonian-fluid and incompressibility assumptions.</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Use vector calculus and the material derivative in Cartesian coordinates.</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Derive conservation of mass and momentum from control-volume balances.</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Derive the incompressible Navier–Stokes equations from the stress tensor.</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Nondimensionalize the equations using a characteristic length and speed.</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>Explain the difference between differential and conservative forms.</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>Recognize the geometric and numerical operations required by a finite-volume solver.</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a><span class="ss">8. </span>Use Python to test numerical derivatives and basic conservation identities.</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="fu">## Notation used throughout the course</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>A tilde denotes a **dimensional** quantity, for example $\tilde{x}$ (in meters) or $\tilde{u}$ (in m/s). Symbols without tildes denote **nondimensional** quantities after the nondimensionalization section. The operator $\frac{\partial}{\partial x}$ is always written explicitly. The symbol $\mu$ denotes dynamic viscosity, $\rho$ density, and $\nu=\mu/\rho$ kinematic viscosity. The letter $p$ denotes nondimensional pressure after scaling.</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a><span class="fu"># From a physical fluid to a mathematical model</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a><span class="fu">## What is computational fluid dynamics?</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>Computational fluid dynamics (CFD) replaces a continuum flow problem with a finite collection of algebraic equations. The process involves four distinct models:</span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Physical model:** the actual fluid, its properties and the flow domain.</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Mathematical model:** differential equations, boundary conditions and initial conditions.</span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Discrete model:** finite-volume control volumes, face fluxes, and algebraic equations.</span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Computational model:** a computer program that implements the discrete model and produces a solution.</span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Continuum hypothesis and fluid properties</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>At the scale of the intended simulation, assume fluid properties vary smoothly over space and time. Density $\rho$ has units $\mathrm{kg\,m^{-3}}$, dynamic viscosity $\mu$ has units $\mathrm{Pa\,s}$, and kinematic viscosity $\nu=\mu/\rho$ has units $\mathrm{m^2\,s^{-1}}$. A **Newtonian fluid** has viscous stress linearly related to the local rate of deformation. A **constant-density incompressible model** assumes $\rho$ is spatially and temporally constant; this is the model used for our laminar incompressible solver.</span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>A flow can be unsteady while remaining incompressible. Conversely, incompressibility is not the same as setting every velocity derivative to zero: it imposes a particular sum of derivatives.</span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a><span class="fu">## Eulerian and Lagrangian descriptions</span></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>The Lagrangian description follows a moving fluid particle. The Eulerian description observes the velocity field $\tilde{\mathbf u}(\tilde{\mathbf x},\tilde t)$ at fixed spatial positions. A finite-volume solver generally uses the Eulerian description: the mesh is fixed and fluid passes through its faces.</span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a><span class="fu"># Mathematical tools needed for CFD</span></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a><span class="fu">## Scalars, vectors and second-order tensors</span></span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>Pressure is a scalar; velocity is a vector $\tilde{\mathbf u}=\tilde u\mathbf i_x+\tilde v\mathbf i_y+\tilde w\mathbf i_z$. Stress is a second-order tensor, represented by a $3\times3$ matrix. Its component $\tilde\sigma_{ij}$ is the $i$-component of traction on a surface whose outward normal is in direction $j$.</span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a><span class="fu">## Gradient, divergence and Laplacian</span></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>For a scalar $\phi$,</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>\nabla\phi=\mathbf i_x\frac{\partial\phi}{\partial x}+\mathbf i_y\frac{\partial\phi}{\partial y}+\mathbf i_z\frac{\partial\phi}{\partial z}.</span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>For a velocity field,</span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>\nabla\cdot\mathbf u=\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}+\frac{\partial w}{\partial z}.</span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a>For a scalar,</span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>\nabla^2\phi=\frac{\partial^2\phi}{\partial x^2}+\frac{\partial^2\phi}{\partial y^2}+\frac{\partial^2\phi}{\partial z^2}.</span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a><span class="fu">## Curl and vorticity</span></span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a>Vorticity is $\mathbf \omega=\nabla\times\mathbf u$. For two-dimensional motion, its out-of-plane component is</span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>\omega_z=\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}.</span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a>Vorticity is useful when interpreting recirculation in the lid-driven cavity, but it is not a substitute for satisfying momentum and continuity.</span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a><span class="fu">## Product rule and divergence theorem</span></span>
+<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a>For scalar $\phi$ and vector $\mathbf a$,</span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a>\nabla\cdot(\phi\mathbf a)=\mathbf a\cdot\nabla\phi+\phi\nabla\cdot\mathbf a.</span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a><span class="fu">## Gauss Divergence Theorem</span></span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>The divergence theorem converts a volume integral to the outward flux through its boundary:</span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>\int_V\nabla\cdot\mathbf a\,dV=\int_{\partial V}\mathbf a\cdot\mathbf n\,dA.</span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a>This identity is the mathematical foundation of finite-volume discretization: **volume change is balanced by flux through faces**.</span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a><span class="fu"># The material derivative: why convection appears</span></span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a>Consider a scalar $\tilde\phi(\tilde x,\tilde y,\tilde z,\tilde t)$ observed along a moving fluid particle. Applying the chain rule,</span>
+<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a>\frac{D\tilde\phi}{D\tilde t}=\frac{\partial\tilde\phi}{\partial\tilde t}+\frac{d\tilde x}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde x}+\frac{d\tilde y}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde y}+\frac{d\tilde z}{d\tilde t}\frac{\partial\tilde\phi}{\partial\tilde z}.</span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a>Since particle coordinates change with the fluid velocity,</span>
+<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{D\tilde\phi}{D\tilde t}=\frac{\partial\tilde\phi}{\partial\tilde t}+\tilde u\frac{\partial\tilde\phi}{\partial\tilde x}+\tilde v\frac{\partial\tilde\phi}{\partial\tilde y}+\tilde w\frac{\partial\tilde\phi}{\partial\tilde z}.}</span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a>For $\tilde\phi=\tilde u$, the left side is the acceleration of a fluid particle in the $x$ direction. The first term is **local acceleration**, while the remaining terms are **convective acceleration**. Even a steady flow can have nonzero particle acceleration when velocity varies spatially.</span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a>::: {.callout-example}</span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Example: steady accelerating flow</span></span>
+<span id="cb9-145"><a href="#cb9-145" aria-hidden="true" tabindex="-1"></a>Let $u=x$, $v=0$ in nondimensional coordinates. Then $\frac{\partial u}{\partial t}=0$ but $u\frac{\partial u}{\partial x}=x$. A particle accelerates as it moves through a spatially varying velocity field. This illustrative field is not incompressible because $\nabla\cdot\mathbf u=1$.</span>
+<span id="cb9-146"><a href="#cb9-146" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-147"><a href="#cb9-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1"></a><span class="fu"># Conservation laws: from moving systems to fixed volumes</span></span>
+<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1"></a><span class="fu">## Extensive and intensive properties</span></span>
+<span id="cb9-151"><a href="#cb9-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a>An extensive quantity $B$ is associated with the total material in a system. Its corresponding specific property is $b=B/m$. For example, mass has $b=1$; linear momentum has $b=\tilde{\mathbf u}$.</span>
+<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reynolds transport theorem</span></span>
+<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>For a fixed control volume $V$ with outward unit normal $\mathbf n$, the Reynolds transport theorem states</span>
+<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>\frac{dB_{\mathrm{system}}}{d\tilde t}=\frac{\partial}{\partial\tilde t}\int_V\rho b\,dV+\int_{\partial V}\rho b(\tilde{\mathbf u}\cdot\mathbf n)\,dA.</span>
+<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a>The first term measures accumulation inside the fixed volume. The second is net outward transport across its boundary. An outward normal velocity contributes positively; inward flow contributes negatively. This sign convention must be preserved in every finite-volume equation.</span>
+<span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a>For a moving or deforming control volume, replace $\tilde{\mathbf u}$ in the flux term by the relative velocity $\tilde{\mathbf u}-\tilde{\mathbf u}_{CV}$; but we will try to limit to cases involving $\tilde{\mathbf u}_{CV}=0$.</span>
+<span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a><span class="fu"># Derivation of conservation of mass</span></span>
+<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a>Mass is conserved, so $d m_{\mathrm{system}}/d\tilde t=0$. Taking $b=1$ in the Reynolds transport theorem,</span>
+<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-171"><a href="#cb9-171" aria-hidden="true" tabindex="-1"></a>\frac{\partial}{\partial\tilde t}\int_V\rho\,dV+\int_{\partial V}\rho\tilde{\mathbf u}\cdot\mathbf n\,dA=0.</span>
+<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a>Apply the divergence theorem to the surface integral:</span>
+<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a>\int_V\left<span class="co">[</span><span class="ot">\frac{\partial\rho}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u})\right</span><span class="co">]</span>dV=0.</span>
+<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a>Because this holds for an arbitrary sufficiently small control volume, the integrand vanishes:</span>
+<span id="cb9-181"><a href="#cb9-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-182"><a href="#cb9-182" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-183"><a href="#cb9-183" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{\partial\rho}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u})=0.}</span>
+<span id="cb9-184"><a href="#cb9-184" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-185"><a href="#cb9-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-186"><a href="#cb9-186" aria-hidden="true" tabindex="-1"></a>Expanding the divergence gives</span>
+<span id="cb9-187"><a href="#cb9-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-188"><a href="#cb9-188" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-189"><a href="#cb9-189" aria-hidden="true" tabindex="-1"></a>\frac{D\rho}{D\tilde t}+\rho\nabla\cdot\tilde{\mathbf u}=0.</span>
+<span id="cb9-190"><a href="#cb9-190" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-191"><a href="#cb9-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-192"><a href="#cb9-192" aria-hidden="true" tabindex="-1"></a>For constant density, $D\rho/D\tilde t=0$, and hence</span>
+<span id="cb9-193"><a href="#cb9-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-194"><a href="#cb9-194" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-195"><a href="#cb9-195" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{\partial\tilde u}{\partial\tilde x}+\frac{\partial\tilde v}{\partial\tilde y}+\frac{\partial\tilde w}{\partial\tilde z}=0.}</span>
+<span id="cb9-196"><a href="#cb9-196" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-197"><a href="#cb9-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-198"><a href="#cb9-198" aria-hidden="true" tabindex="-1"></a>In two dimensions the $z$ term is absent. This equation constrains the velocity field; it does **not** directly specify pressure.</span>
+<span id="cb9-199"><a href="#cb9-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-200"><a href="#cb9-200" aria-hidden="true" tabindex="-1"></a><span class="fu"># Derivation of conservation of linear momentum</span></span>
+<span id="cb9-201"><a href="#cb9-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-202"><a href="#cb9-202" aria-hidden="true" tabindex="-1"></a><span class="fu">## Newton's second law for a fluid system</span></span>
+<span id="cb9-203"><a href="#cb9-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-204"><a href="#cb9-204" aria-hidden="true" tabindex="-1"></a>For a material system, the rate of change of linear momentum equals the sum of external forces:</span>
+<span id="cb9-205"><a href="#cb9-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-206"><a href="#cb9-206" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-207"><a href="#cb9-207" aria-hidden="true" tabindex="-1"></a>\frac{d}{d\tilde t}\int_{\mathrm{system}}\rho\tilde{\mathbf u}\,dV=\mathbf F_{\mathrm{surface}}+\mathbf F_{\mathrm{body}}.</span>
+<span id="cb9-208"><a href="#cb9-208" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-209"><a href="#cb9-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-210"><a href="#cb9-210" aria-hidden="true" tabindex="-1"></a>Surface traction on a plane with outward normal $\mathbf n$ is $\tilde{\mathbf \sigma}\cdot\mathbf n$, where $\tilde{\mathbf\sigma}$ is the Cauchy stress tensor. Body force per unit mass is $\tilde{\mathbf f}$. For a fixed control volume,</span>
+<span id="cb9-211"><a href="#cb9-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-212"><a href="#cb9-212" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-213"><a href="#cb9-213" aria-hidden="true" tabindex="-1"></a>\frac{\partial}{\partial\tilde t}\int_V\rho\tilde{\mathbf u}\,dV+\int_{\partial V}\rho\tilde{\mathbf u}(\tilde{\mathbf u}\cdot\mathbf n)\,dA=\int_{\partial V}\tilde{\mathbf\sigma}\cdot\mathbf n\,dA+\int_V\rho\tilde{\mathbf f}\,dV.</span>
+<span id="cb9-214"><a href="#cb9-214" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-215"><a href="#cb9-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-216"><a href="#cb9-216" aria-hidden="true" tabindex="-1"></a>Applying the divergence theorem and localization yields the conservative differential equation</span>
+<span id="cb9-217"><a href="#cb9-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-218"><a href="#cb9-218" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-219"><a href="#cb9-219" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{\partial(\rho\tilde{\mathbf u})}{\partial\tilde t}+\nabla\cdot(\rho\tilde{\mathbf u}\otimes\tilde{\mathbf u})=\nabla\cdot\tilde{\mathbf\sigma}+\rho\tilde{\mathbf f}.}</span>
+<span id="cb9-220"><a href="#cb9-220" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-221"><a href="#cb9-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-222"><a href="#cb9-222" aria-hidden="true" tabindex="-1"></a>Here $\otimes$ denotes the outer product. Use the continuity equation and the product rule to obtain the material-acceleration form</span>
+<span id="cb9-223"><a href="#cb9-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-224"><a href="#cb9-224" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-225"><a href="#cb9-225" aria-hidden="true" tabindex="-1"></a>\rho\left(\frac{\partial\tilde{\mathbf u}}{\partial\tilde t}+\tilde{\mathbf u}\cdot\nabla\tilde{\mathbf u}\right)=\nabla\cdot\tilde{\mathbf\sigma}+\rho\tilde{\mathbf f}.</span>
+<span id="cb9-226"><a href="#cb9-226" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-227"><a href="#cb9-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-228"><a href="#cb9-228" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pressure and viscous stress</span></span>
+<span id="cb9-229"><a href="#cb9-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-230"><a href="#cb9-230" aria-hidden="true" tabindex="-1"></a>Separate the stress tensor into isotropic pressure and deviatoric viscous stress:</span>
+<span id="cb9-231"><a href="#cb9-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-232"><a href="#cb9-232" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-233"><a href="#cb9-233" aria-hidden="true" tabindex="-1"></a>\tilde{\mathbf\sigma}=-\tilde p\mathbf I+\tilde{\mathbf\tau}.</span>
+<span id="cb9-234"><a href="#cb9-234" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-235"><a href="#cb9-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-236"><a href="#cb9-236" aria-hidden="true" tabindex="-1"></a>For a Newtonian fluid,</span>
+<span id="cb9-237"><a href="#cb9-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-238"><a href="#cb9-238" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-239"><a href="#cb9-239" aria-hidden="true" tabindex="-1"></a>\tilde{\mathbf\tau}=2\mu\tilde{\mathbf D}+\lambda(\nabla\cdot\tilde{\mathbf u})\mathbf I,</span>
+<span id="cb9-240"><a href="#cb9-240" aria-hidden="true" tabindex="-1"></a>\qquad</span>
+<span id="cb9-241"><a href="#cb9-241" aria-hidden="true" tabindex="-1"></a>\tilde{\mathbf D}=\frac12\left<span class="co">[</span><span class="ot">\nabla\tilde{\mathbf u}+(\nabla\tilde{\mathbf u})^T\right</span><span class="co">]</span>.</span>
+<span id="cb9-242"><a href="#cb9-242" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-243"><a href="#cb9-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-244"><a href="#cb9-244" aria-hidden="true" tabindex="-1"></a>The second-viscosity coefficient $\lambda$ is immaterial to the present incompressible constant-density model because $\nabla\cdot\tilde{\mathbf u}=0$. In Cartesian coordinates with constant $\mu$,</span>
+<span id="cb9-245"><a href="#cb9-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-246"><a href="#cb9-246" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-247"><a href="#cb9-247" aria-hidden="true" tabindex="-1"></a>\nabla\cdot\tilde{\mathbf \tau}=\mu\nabla^2\tilde{\mathbf u}</span>
+<span id="cb9-248"><a href="#cb9-248" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-249"><a href="#cb9-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-250"><a href="#cb9-250" aria-hidden="true" tabindex="-1"></a>for divergence-free flow. To see why, write $\nabla\cdot<span class="co">[</span><span class="ot">\nabla\tilde{\mathbf u}+(\nabla\tilde{\mathbf u})^T</span><span class="co">]</span>=\nabla^2\tilde{\mathbf u}+\nabla(\nabla\cdot\tilde{\mathbf u})$; the second term vanishes.</span>
+<span id="cb9-251"><a href="#cb9-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-252"><a href="#cb9-252" aria-hidden="true" tabindex="-1"></a><span class="fu">## The dimensional incompressible Navier–Stokes equations</span></span>
+<span id="cb9-253"><a href="#cb9-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-254"><a href="#cb9-254" aria-hidden="true" tabindex="-1"></a>Combining the previous results,</span>
+<span id="cb9-255"><a href="#cb9-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-256"><a href="#cb9-256" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-257"><a href="#cb9-257" aria-hidden="true" tabindex="-1"></a>\boxed{\rho\left(\frac{\partial\tilde{\mathbf u}}{\partial\tilde t}+\tilde{\mathbf u}\cdot\nabla\tilde{\mathbf u}\right)=-\nabla\tilde p+\mu\nabla^2\tilde{\mathbf u}+\rho\tilde{\mathbf f}.}</span>
+<span id="cb9-258"><a href="#cb9-258" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-259"><a href="#cb9-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-260"><a href="#cb9-260" aria-hidden="true" tabindex="-1"></a>For the cavity solver we neglect body forces, assume constant $\rho$ and $\mu$, and consider two-dimensional motion. The dimensional $x$-momentum equation becomes</span>
+<span id="cb9-261"><a href="#cb9-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-262"><a href="#cb9-262" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-263"><a href="#cb9-263" aria-hidden="true" tabindex="-1"></a>\rho\left(\frac{\partial\tilde u}{\partial\tilde t}+\tilde u\frac{\partial\tilde u}{\partial\tilde x}+\tilde v\frac{\partial\tilde u}{\partial\tilde y}\right)=-\frac{\partial\tilde p}{\partial\tilde x}+\mu\left(\frac{\partial^2\tilde u}{\partial\tilde x^2}+\frac{\partial^2\tilde u}{\partial\tilde y^2}\right).</span>
+<span id="cb9-264"><a href="#cb9-264" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-265"><a href="#cb9-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-266"><a href="#cb9-266" aria-hidden="true" tabindex="-1"></a>The $y$-momentum equation follows by exchanging $u$ with $v$ and the pressure derivative direction accordingly.</span>
+<span id="cb9-267"><a href="#cb9-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-268"><a href="#cb9-268" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
+<span id="cb9-269"><a href="#cb9-269" aria-hidden="true" tabindex="-1"></a><span class="fu">## Scope of the derived equation</span></span>
+<span id="cb9-270"><a href="#cb9-270" aria-hidden="true" tabindex="-1"></a>The simplified viscous Laplacian is valid here because viscosity is constant and velocity is divergence-free. For variable-viscosity fluids, non-Newtonian fluids, compressible flow or turbulence models, the constitutive and transport terms must be reconsidered.</span>
+<span id="cb9-271"><a href="#cb9-271" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb9-272"><a href="#cb9-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-273"><a href="#cb9-273" aria-hidden="true" tabindex="-1"></a><span class="fu"># Nondimensionalization: the convention used in every solver</span></span>
+<span id="cb9-274"><a href="#cb9-274" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-275"><a href="#cb9-275" aria-hidden="true" tabindex="-1"></a><span class="fu">## Characteristic scales</span></span>
+<span id="cb9-276"><a href="#cb9-276" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-277"><a href="#cb9-277" aria-hidden="true" tabindex="-1"></a>Choose a reference length $L$, speed $U$, and density $\rho_0$ (equal to the constant fluid density here). Introduce</span>
+<span id="cb9-278"><a href="#cb9-278" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-279"><a href="#cb9-279" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-280"><a href="#cb9-280" aria-hidden="true" tabindex="-1"></a>x=\frac{\tilde x}{L},\quad y=\frac{\tilde y}{L},\quad t=\frac{U\tilde t}{L},\quad u=\frac{\tilde u}{U},\quad v=\frac{\tilde v}{U},\quad p=\frac{\tilde p-\tilde p_{ref}}{\rho_0U^2}.</span>
+<span id="cb9-281"><a href="#cb9-281" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-282"><a href="#cb9-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-283"><a href="#cb9-283" aria-hidden="true" tabindex="-1"></a>The reference pressure $\tilde p_{ref}$ is arbitrary for the closed incompressible cavity: only pressure gradients enter the momentum equations. By the chain rule,</span>
+<span id="cb9-284"><a href="#cb9-284" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-285"><a href="#cb9-285" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-286"><a href="#cb9-286" aria-hidden="true" tabindex="-1"></a>\frac{\partial\tilde u}{\partial\tilde t}=\frac{U^2}{L}\frac{\partial u}{\partial t},\qquad</span>
+<span id="cb9-287"><a href="#cb9-287" aria-hidden="true" tabindex="-1"></a>\frac{\partial\tilde u}{\partial\tilde x}=\frac{U}{L}\frac{\partial u}{\partial x},\qquad</span>
+<span id="cb9-288"><a href="#cb9-288" aria-hidden="true" tabindex="-1"></a>\frac{\partial^2\tilde u}{\partial\tilde x^2}=\frac{U}{L^2}\frac{\partial^2u}{\partial x^2},\qquad</span>
+<span id="cb9-289"><a href="#cb9-289" aria-hidden="true" tabindex="-1"></a>\frac{\partial\tilde p}{\partial\tilde x}=\frac{\rho_0U^2}{L}\frac{\partial p}{\partial x}.</span>
+<span id="cb9-290"><a href="#cb9-290" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-291"><a href="#cb9-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-292"><a href="#cb9-292" aria-hidden="true" tabindex="-1"></a>Substitute into dimensional momentum and divide by $\rho_0U^2/L$:</span>
+<span id="cb9-293"><a href="#cb9-293" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-294"><a href="#cb9-294" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-295"><a href="#cb9-295" aria-hidden="true" tabindex="-1"></a>\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{\partial p}{\partial x}+\frac{\mu}{\rho_0UL}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right).</span>
+<span id="cb9-296"><a href="#cb9-296" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-297"><a href="#cb9-297" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-298"><a href="#cb9-298" aria-hidden="true" tabindex="-1"></a>Define the Reynolds number</span>
+<span id="cb9-299"><a href="#cb9-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-300"><a href="#cb9-300" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-301"><a href="#cb9-301" aria-hidden="true" tabindex="-1"></a>\boxed{Re=\frac{\rho_0UL}{\mu}=\frac{UL}{\nu}.}</span>
+<span id="cb9-302"><a href="#cb9-302" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-303"><a href="#cb9-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-304"><a href="#cb9-304" aria-hidden="true" tabindex="-1"></a><span class="fu">## Final nondimensional equations {#sec-ns}</span></span>
+<span id="cb9-305"><a href="#cb9-305" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-306"><a href="#cb9-306" aria-hidden="true" tabindex="-1"></a>These are the equations implemented in later chapters:</span>
+<span id="cb9-307"><a href="#cb9-307" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-308"><a href="#cb9-308" aria-hidden="true" tabindex="-1"></a>**Continuity**</span>
+<span id="cb9-309"><a href="#cb9-309" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-310"><a href="#cb9-310" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-311"><a href="#cb9-311" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0.}</span>
+<span id="cb9-312"><a href="#cb9-312" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-313"><a href="#cb9-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-314"><a href="#cb9-314" aria-hidden="true" tabindex="-1"></a>**X-momentum**</span>
+<span id="cb9-315"><a href="#cb9-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-316"><a href="#cb9-316" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-317"><a href="#cb9-317" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}=-\frac{\partial p}{\partial x}+\frac{1}{Re}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right).}</span>
+<span id="cb9-318"><a href="#cb9-318" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-319"><a href="#cb9-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-320"><a href="#cb9-320" aria-hidden="true" tabindex="-1"></a>**Y-momentum**</span>
+<span id="cb9-321"><a href="#cb9-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-322"><a href="#cb9-322" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-323"><a href="#cb9-323" aria-hidden="true" tabindex="-1"></a>\boxed{\frac{\partial v}{\partial t}+u\frac{\partial v}{\partial x}+v\frac{\partial v}{\partial y}=-\frac{\partial p}{\partial y}+\frac{1}{Re}\left(\frac{\partial^2v}{\partial x^2}+\frac{\partial^2v}{\partial y^2}\right).}</span>
+<span id="cb9-324"><a href="#cb9-324" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-325"><a href="#cb9-325" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-326"><a href="#cb9-326" aria-hidden="true" tabindex="-1"></a>For the steady solver, set the time derivatives to zero. **Steady flow does not imply zero convection**.</span>
+<span id="cb9-327"><a href="#cb9-327" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-328"><a href="#cb9-328" aria-hidden="true" tabindex="-1"></a><span class="fu">## Conservative form for finite volumes</span></span>
+<span id="cb9-329"><a href="#cb9-329" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-330"><a href="#cb9-330" aria-hidden="true" tabindex="-1"></a>Using $\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}=0$,</span>
+<span id="cb9-331"><a href="#cb9-331" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-332"><a href="#cb9-332" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-333"><a href="#cb9-333" aria-hidden="true" tabindex="-1"></a>\frac{\partial u}{\partial t}+\frac{\partial(u^2)}{\partial x}+\frac{\partial(uv)}{\partial y}=-\frac{\partial p}{\partial x}+\frac{1}{Re}\left(\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}\right),</span>
+<span id="cb9-334"><a href="#cb9-334" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-335"><a href="#cb9-335" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-336"><a href="#cb9-336" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-337"><a href="#cb9-337" aria-hidden="true" tabindex="-1"></a>\frac{\partial v}{\partial t}+\frac{\partial(uv)}{\partial x}+\frac{\partial(v^2)}{\partial y}=-\frac{\partial p}{\partial y}+\frac{1}{Re}\left(\frac{\partial^2v}{\partial x^2}+\frac{\partial^2v}{\partial y^2}\right).</span>
+<span id="cb9-338"><a href="#cb9-338" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-339"><a href="#cb9-339" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-340"><a href="#cb9-340" aria-hidden="true" tabindex="-1"></a>For example,</span>
+<span id="cb9-341"><a href="#cb9-341" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-342"><a href="#cb9-342" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-343"><a href="#cb9-343" aria-hidden="true" tabindex="-1"></a>\frac{\partial(u^2)}{\partial x}+\frac{\partial(uv)}{\partial y}=u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}+u\left(\frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}\right).</span>
+<span id="cb9-344"><a href="#cb9-344" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-345"><a href="#cb9-345" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-346"><a href="#cb9-346" aria-hidden="true" tabindex="-1"></a>The last term vanishes for a divergence-free velocity field. At the discrete level, conservation is best enforced through **shared face fluxes**, not by assuming every algebraic identity remains exact after approximation.</span>
+<span id="cb9-347"><a href="#cb9-347" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-348"><a href="#cb9-348" aria-hidden="true" tabindex="-1"></a><span class="fu">## Physical interpretation of Reynolds number</span></span>
+<span id="cb9-349"><a href="#cb9-349" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-350"><a href="#cb9-350" aria-hidden="true" tabindex="-1"></a>$Re$ measures the ratio of inertial to viscous effects for the selected characteristic scales. In the nondimensional momentum equations, $Re$ is inversely proportional to viscous diffusion. Increasing $Re$ does not eliminate viscosity at solid walls (why??); thinner shear layers may require more near-wall resolution.</span>
+<span id="cb9-351"><a href="#cb9-351" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-352"><a href="#cb9-352" aria-hidden="true" tabindex="-1"></a><span class="fu"># Boundary conditions and the lid-driven cavity</span></span>
+<span id="cb9-353"><a href="#cb9-353" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-354"><a href="#cb9-354" aria-hidden="true" tabindex="-1"></a>The eventual square cavity occupies $0\le x\le1$, $0\le y\le1$. Its upper lid moves right at nondimensional speed $1$; the other three walls are stationary. The no-slip and no-penetration conditions are</span>
+<span id="cb9-355"><a href="#cb9-355" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-356"><a href="#cb9-356" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Boundary <span class="pp">|</span> $u$ <span class="pp">|</span> $v$ <span class="pp">|</span></span>
+<span id="cb9-357"><a href="#cb9-357" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---:|---:|</span></span>
+<span id="cb9-358"><a href="#cb9-358" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Top, $y=1$ <span class="pp">|</span> $1$ <span class="pp">|</span> $0$ <span class="pp">|</span></span>
+<span id="cb9-359"><a href="#cb9-359" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Bottom, $y=0$ <span class="pp">|</span> $0$ <span class="pp">|</span> $0$ <span class="pp">|</span></span>
+<span id="cb9-360"><a href="#cb9-360" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Left, $x=0$ <span class="pp">|</span> $0$ <span class="pp">|</span> $0$ <span class="pp">|</span></span>
+<span id="cb9-361"><a href="#cb9-361" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Right, $x=1$ <span class="pp">|</span> $0$ <span class="pp">|</span> $0$ <span class="pp">|</span></span>
+<span id="cb9-362"><a href="#cb9-362" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-363"><a href="#cb9-363" aria-hidden="true" tabindex="-1"></a>At the two upper corners, the idealized lid condition is discontinuous relative to the stationary side walls. Numerical implementations must specify a consistent corner treatment and evaluate convergence away from these singular locations. Pressure has no prescribed absolute value; one reference pressure is required to remove the additive null space. The pressure-correction boundary conditions will be derived in Chapter 5 rather than guessed here.</span>
+<span id="cb9-364"><a href="#cb9-364" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-365"><a href="#cb9-365" aria-hidden="true" tabindex="-1"></a>For a steady solve, an initial velocity and pressure guess is an **iteration starting point**, not a physical initial condition for a time-dependent problem.</span>
+<span id="cb9-366"><a href="#cb9-366" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-367"><a href="#cb9-367" aria-hidden="true" tabindex="-1"></a><span class="fu"># How a differential equation becomes a finite-volume equation</span></span>
+<span id="cb9-368"><a href="#cb9-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-369"><a href="#cb9-369" aria-hidden="true" tabindex="-1"></a><span class="fu">## The general nondimensional transport equation</span></span>
+<span id="cb9-370"><a href="#cb9-370" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-371"><a href="#cb9-371" aria-hidden="true" tabindex="-1"></a>For a transported nondimensional scalar $\phi$ with nondimensional diffusivity $\Gamma$ and source $S$,</span>
+<span id="cb9-372"><a href="#cb9-372" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-373"><a href="#cb9-373" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-374"><a href="#cb9-374" aria-hidden="true" tabindex="-1"></a>\frac{\partial\phi}{\partial t}+\nabla\cdot(\mathbf u\phi)=\nabla\cdot(\Gamma\nabla\phi)+S.</span>
+<span id="cb9-375"><a href="#cb9-375" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-376"><a href="#cb9-376" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-377"><a href="#cb9-377" aria-hidden="true" tabindex="-1"></a>This form is appropriate for a scalar normalized so that its transport equation has the stated unit coefficient on accumulation and convection. The precise $\Gamma$ and $S$ depend on the physical quantity and its scaling. For a momentum component, $\Gamma=1/Re$ and the pressure gradient contributes to $S$; the staggered momentum control volumes are treated later.</span>
+<span id="cb9-378"><a href="#cb9-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-379"><a href="#cb9-379" aria-hidden="true" tabindex="-1"></a>Integrate over a fixed cell $V_P$:</span>
+<span id="cb9-380"><a href="#cb9-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-381"><a href="#cb9-381" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-382"><a href="#cb9-382" aria-hidden="true" tabindex="-1"></a>\frac{\partial}{\partial t}\int_{V_P}\phi\,dV+\int_{\partial V_P}\phi\mathbf u\cdot\mathbf n\,dA=\int_{\partial V_P}\Gamma\nabla\phi\cdot\mathbf n\,dA+\int_{V_P}S\,dV.</span>
+<span id="cb9-383"><a href="#cb9-383" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-384"><a href="#cb9-384" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-385"><a href="#cb9-385" aria-hidden="true" tabindex="-1"></a>Approximate surface integrals by sums over cell faces:</span>
+<span id="cb9-386"><a href="#cb9-386" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-387"><a href="#cb9-387" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-388"><a href="#cb9-388" aria-hidden="true" tabindex="-1"></a>\frac{\partial}{\partial t}(\phi_PV_P)+\sum_f F_f\phi_f=\sum_f\Gamma_f(\nabla\phi)_f\cdot\mathbf n_f A_f+S_PV_P,</span>
+<span id="cb9-389"><a href="#cb9-389" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-390"><a href="#cb9-390" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-391"><a href="#cb9-391" aria-hidden="true" tabindex="-1"></a>where $F_f=(\mathbf u_f\cdot\mathbf n_f)A_f$ is the **outward signed** volumetric flux for a unit-density nondimensional formulation. At a shared internal face, one cell's outward flux is the neighbor's inward flux. This exact cancellation is central to finite-volume conservation.</span>
+<span id="cb9-392"><a href="#cb9-392" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-393"><a href="#cb9-393" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cell geometry on a non-uniform Cartesian mesh</span></span>
+<span id="cb9-394"><a href="#cb9-394" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-395"><a href="#cb9-395" aria-hidden="true" tabindex="-1"></a>For a pressure/scalar cell $P=(i,j)$ with vertical faces $x_{i-1/2}$ and $x_{i+1/2}$,</span>
+<span id="cb9-396"><a href="#cb9-396" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-397"><a href="#cb9-397" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-398"><a href="#cb9-398" aria-hidden="true" tabindex="-1"></a>\Delta x_i=x_{i+1/2}-x_{i-1/2},\qquad x_i=\frac{x_{i-1/2}+x_{i+1/2}}{2},</span>
+<span id="cb9-399"><a href="#cb9-399" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-400"><a href="#cb9-400" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-401"><a href="#cb9-401" aria-hidden="true" tabindex="-1"></a>with analogous definitions for $y$. For a two-dimensional unit-depth cell,</span>
+<span id="cb9-402"><a href="#cb9-402" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-403"><a href="#cb9-403" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-404"><a href="#cb9-404" aria-hidden="true" tabindex="-1"></a>V_P=\Delta x_i\Delta y_j,\qquad A_e=A_w=\Delta y_j,\qquad A_n=A_s=\Delta x_i.</span>
+<span id="cb9-405"><a href="#cb9-405" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-406"><a href="#cb9-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-407"><a href="#cb9-407" aria-hidden="true" tabindex="-1"></a>The distance between adjacent cell centers is **not generally** $\Delta x_i$:</span>
+<span id="cb9-408"><a href="#cb9-408" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-409"><a href="#cb9-409" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-410"><a href="#cb9-410" aria-hidden="true" tabindex="-1"></a>x_{i+1}-x_i=\frac{\Delta x_i+\Delta x_{i+1}}{2}.</span>
+<span id="cb9-411"><a href="#cb9-411" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-412"><a href="#cb9-412" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-413"><a href="#cb9-413" aria-hidden="true" tabindex="-1"></a>At a boundary, the distance from a cell center to its wall face is $\Delta x_i/2$. Distinguish face coordinates, cell centers, and neighbor distances in every Python array.</span>
+<span id="cb9-414"><a href="#cb9-414" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-415"><a href="#cb9-415" aria-hidden="true" tabindex="-1"></a><span class="fu">## The discrete diffusion flux</span></span>
+<span id="cb9-416"><a href="#cb9-416" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-417"><a href="#cb9-417" aria-hidden="true" tabindex="-1"></a>For a constant $\Gamma$ and an orthogonal east face,</span>
+<span id="cb9-418"><a href="#cb9-418" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-419"><a href="#cb9-419" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-420"><a href="#cb9-420" aria-hidden="true" tabindex="-1"></a>\left(\Gamma\nabla\phi\cdot\mathbf n A\right)_e\approx\Gamma_e A_e\frac{\phi_E-\phi_P}{x_E-x_P}.</span>
+<span id="cb9-421"><a href="#cb9-421" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-422"><a href="#cb9-422" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-423"><a href="#cb9-423" aria-hidden="true" tabindex="-1"></a>Define $D_e=\Gamma_eA_e/(x_E-x_P)$. The east diffusive contribution is $D_e(\phi_E-\phi_P)$. At a prescribed-value wall, replace the neighbor-center distance with the actual wall-to-center distance. Chapter 2 derives the complete coefficient matrix, including boundary rows.</span>
+<span id="cb9-424"><a href="#cb9-424" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-425"><a href="#cb9-425" aria-hidden="true" tabindex="-1"></a><span class="fu"># Numerical approximations and errors</span></span>
+<span id="cb9-426"><a href="#cb9-426" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-427"><a href="#cb9-427" aria-hidden="true" tabindex="-1"></a><span class="fu">## Taylor series and first derivatives</span></span>
+<span id="cb9-428"><a href="#cb9-428" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-429"><a href="#cb9-429" aria-hidden="true" tabindex="-1"></a>For a sufficiently smooth function,</span>
+<span id="cb9-430"><a href="#cb9-430" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-431"><a href="#cb9-431" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-432"><a href="#cb9-432" aria-hidden="true" tabindex="-1"></a>\phi(x+h)=\phi(x)+h\frac{\partial\phi}{\partial x}+\frac{h^2}{2}\frac{\partial^2\phi}{\partial x^2}+\frac{h^3}{6}\frac{\partial^3\phi}{\partial x^3}+O(h^4).</span>
+<span id="cb9-433"><a href="#cb9-433" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-434"><a href="#cb9-434" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-435"><a href="#cb9-435" aria-hidden="true" tabindex="-1"></a>Rearranging gives the forward-difference approximation</span>
+<span id="cb9-436"><a href="#cb9-436" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-437"><a href="#cb9-437" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-438"><a href="#cb9-438" aria-hidden="true" tabindex="-1"></a>\frac{\partial\phi}{\partial x}\approx\frac{\phi(x+h)-\phi(x)}{h},\qquad \text{error }O(h).</span>
+<span id="cb9-439"><a href="#cb9-439" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-440"><a href="#cb9-440" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-441"><a href="#cb9-441" aria-hidden="true" tabindex="-1"></a>Subtract the Taylor expansion at $x-h$ to obtain the centered difference</span>
+<span id="cb9-442"><a href="#cb9-442" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-443"><a href="#cb9-443" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-444"><a href="#cb9-444" aria-hidden="true" tabindex="-1"></a>\frac{\partial\phi}{\partial x}\approx\frac{\phi(x+h)-\phi(x-h)}{2h},\qquad \text{error }O(h^2).</span>
+<span id="cb9-445"><a href="#cb9-445" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-446"><a href="#cb9-446" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-447"><a href="#cb9-447" aria-hidden="true" tabindex="-1"></a>Adding the two expansions and subtracting $2\phi(x)$ yields</span>
+<span id="cb9-448"><a href="#cb9-448" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-449"><a href="#cb9-449" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-450"><a href="#cb9-450" aria-hidden="true" tabindex="-1"></a>\frac{\partial^2\phi}{\partial x^2}\approx\frac{\phi(x+h)-2\phi(x)+\phi(x-h)}{h^2},\qquad \text{error }O(h^2).</span>
+<span id="cb9-451"><a href="#cb9-451" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-452"><a href="#cb9-452" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-453"><a href="#cb9-453" aria-hidden="true" tabindex="-1"></a>These formulas apply to **uniformly spaced points**. On a stretched grid, blindly substituting a single local $h$ can give incorrect coefficients and accuracy claims.</span>
+<span id="cb9-454"><a href="#cb9-454" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-455"><a href="#cb9-455" aria-hidden="true" tabindex="-1"></a><span class="fu">## Consistency, stability, convergence and conservation</span></span>
+<span id="cb9-456"><a href="#cb9-456" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-457"><a href="#cb9-457" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Consistency:** the discrete equation approaches the intended differential equation as mesh spacing and time step decrease.</span>
+<span id="cb9-458"><a href="#cb9-458" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Stability:** numerical disturbances do not grow without bound under the applicable discretization and solver conditions.</span>
+<span id="cb9-459"><a href="#cb9-459" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Convergence:** the numerical solution approaches the solution of the continuous problem as the discretization is refined, under appropriate assumptions.</span>
+<span id="cb9-460"><a href="#cb9-460" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Conservation:** discrete balances preserve quantities through compatible shared-face fluxes.</span>
+<span id="cb9-461"><a href="#cb9-461" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-462"><a href="#cb9-462" aria-hidden="true" tabindex="-1"></a>Iterative residual convergence is **not** the same as grid convergence. A very small algebraic residual may correspond to a coarse, inaccurate spatial solution.</span>
+<span id="cb9-463"><a href="#cb9-463" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-464"><a href="#cb9-464" aria-hidden="true" tabindex="-1"></a><span class="fu">## Residuals and iterative error</span></span>
+<span id="cb9-465"><a href="#cb9-465" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-466"><a href="#cb9-466" aria-hidden="true" tabindex="-1"></a>For $A\mathbf x=\mathbf b$, define the algebraic residual $\mathbf r=\mathbf b-A\mathbf x$. The error is $\mathbf e=\mathbf x_{exact\ discrete}-\mathbf x$, and $A\mathbf e=\mathbf r$. Thus a small residual does not automatically guarantee a small error when the matrix is poorly conditioned. The full solver will monitor momentum and continuity residuals, global conservation and physically meaningful solution changes.</span>
+<span id="cb9-467"><a href="#cb9-467" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-468"><a href="#cb9-468" aria-hidden="true" tabindex="-1"></a><span class="fu"># Python laboratory: first numerical checks</span></span>
+<span id="cb9-469"><a href="#cb9-469" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-470"><a href="#cb9-470" aria-hidden="true" tabindex="-1"></a>All quantities in these examples are nondimensional. The snippets can run in Quarto with a Python kernel, or be copied into a Jupyter notebook.</span>
+<span id="cb9-471"><a href="#cb9-471" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-472"><a href="#cb9-472" aria-hidden="true" tabindex="-1"></a><span class="fu">## Set up the environment</span></span>
+<span id="cb9-473"><a href="#cb9-473" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-474"><a href="#cb9-474" aria-hidden="true" tabindex="-1"></a>Install dependencies once in your Python environment:</span>
+<span id="cb9-475"><a href="#cb9-475" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-476"><a href="#cb9-476" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb9-477"><a href="#cb9-477" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install numpy scipy matplotlib jupyter</span>
+<span id="cb9-478"><a href="#cb9-478" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-479"><a href="#cb9-479" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-482"><a href="#cb9-482" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-483"><a href="#cb9-483" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb9-484"><a href="#cb9-484" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb9-485"><a href="#cb9-485" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse <span class="im">import</span> diags</span>
+<span id="cb9-486"><a href="#cb9-486" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse.linalg <span class="im">import</span> spsolve</span>
+<span id="cb9-487"><a href="#cb9-487" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-488"><a href="#cb9-488" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"NumPy version:"</span>, np.__version__)</span>
+<span id="cb9-489"><a href="#cb9-489" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-490"><a href="#cb9-490" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-491"><a href="#cb9-491" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment 1: verify the order of finite differences</span></span>
+<span id="cb9-492"><a href="#cb9-492" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-493"><a href="#cb9-493" aria-hidden="true" tabindex="-1"></a>Choose $\phi(x)=\sin(2\pi x)$. Its exact derivative is $\frac{\partial\phi}{\partial x}=2\pi\cos(2\pi x)$. At $x=0.3$, measure the error while reducing $h$.</span>
+<span id="cb9-494"><a href="#cb9-494" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-497"><a href="#cb9-497" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-498"><a href="#cb9-498" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> <span class="fl">0.3</span></span>
+<span id="cb9-499"><a href="#cb9-499" aria-hidden="true" tabindex="-1"></a>hs <span class="op">=</span> <span class="fl">2.0</span> <span class="op">**</span> (<span class="op">-</span>np.arange(<span class="dv">3</span>, <span class="dv">12</span>))</span>
+<span id="cb9-500"><a href="#cb9-500" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="kw">lambda</span> x: np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> x)</span>
+<span id="cb9-501"><a href="#cb9-501" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> x0)</span>
+<span id="cb9-502"><a href="#cb9-502" aria-hidden="true" tabindex="-1"></a>forward <span class="op">=</span> (phi(x0 <span class="op">+</span> hs) <span class="op">-</span> phi(x0)) <span class="op">/</span> hs</span>
+<span id="cb9-503"><a href="#cb9-503" aria-hidden="true" tabindex="-1"></a>central <span class="op">=</span> (phi(x0 <span class="op">+</span> hs) <span class="op">-</span> phi(x0 <span class="op">-</span> hs)) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> hs)</span>
+<span id="cb9-504"><a href="#cb9-504" aria-hidden="true" tabindex="-1"></a>err_f <span class="op">=</span> np.<span class="bu">abs</span>(forward <span class="op">-</span> exact)</span>
+<span id="cb9-505"><a href="#cb9-505" aria-hidden="true" tabindex="-1"></a>err_c <span class="op">=</span> np.<span class="bu">abs</span>(central <span class="op">-</span> exact)</span>
+<span id="cb9-506"><a href="#cb9-506" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-507"><a href="#cb9-507" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb9-508"><a href="#cb9-508" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_f, <span class="st">"o-"</span>, label<span class="op">=</span><span class="st">"Forward difference"</span>)</span>
+<span id="cb9-509"><a href="#cb9-509" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_c, <span class="st">"s-"</span>, label<span class="op">=</span><span class="st">"Central difference"</span>)</span>
+<span id="cb9-510"><a href="#cb9-510" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_f[<span class="dv">0</span>] <span class="op">*</span> (hs <span class="op">/</span> hs[<span class="dv">0</span>]), <span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Reference slope 1"</span>)</span>
+<span id="cb9-511"><a href="#cb9-511" aria-hidden="true" tabindex="-1"></a>ax.loglog(hs, err_c[<span class="dv">0</span>] <span class="op">*</span> (hs <span class="op">/</span> hs[<span class="dv">0</span>])<span class="op">**</span><span class="dv">2</span>, <span class="st">":"</span>, label<span class="op">=</span><span class="st">"Reference slope 2"</span>)</span>
+<span id="cb9-512"><a href="#cb9-512" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Grid spacing h"</span>, ylabel<span class="op">=</span><span class="st">"Absolute derivative error"</span>)</span>
+<span id="cb9-513"><a href="#cb9-513" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb9-514"><a href="#cb9-514" aria-hidden="true" tabindex="-1"></a>ax.grid(<span class="va">True</span>, which<span class="op">=</span><span class="st">"both"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb9-515"><a href="#cb9-515" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb9-516"><a href="#cb9-516" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-517"><a href="#cb9-517" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-518"><a href="#cb9-518" aria-hidden="true" tabindex="-1"></a>**Interpretation:** reducing $h$ by a factor of two should approximately halve the first-order error and quarter the second-order error while truncation error dominates. Extremely small $h$ eventually introduces floating-point roundoff effects.</span>
+<span id="cb9-519"><a href="#cb9-519" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-520"><a href="#cb9-520" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment 2: generate and audit a non-uniform grid</span></span>
+<span id="cb9-521"><a href="#cb9-521" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-522"><a href="#cb9-522" aria-hidden="true" tabindex="-1"></a>Use a symmetric hyperbolic-tangent mapping. The parameter $a=0$ gives a uniform grid; positive $a$ clusters faces near both walls.</span>
+<span id="cb9-523"><a href="#cb9-523" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-524"><a href="#cb9-524" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-525"><a href="#cb9-525" aria-hidden="true" tabindex="-1"></a>x_{i+1/2}=\frac12\left<span class="co">[</span><span class="ot">1+\frac{\tanh\left(a\left(\frac{2i}{N}-1\right)\right)}{\tanh(a)}\right</span><span class="co">]</span>,\qquad i=0,\ldots,N.</span>
+<span id="cb9-526"><a href="#cb9-526" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-527"><a href="#cb9-527" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-530"><a href="#cb9-530" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-531"><a href="#cb9-531" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grid_faces(n, a<span class="op">=</span><span class="fl">0.0</span>):</span>
+<span id="cb9-532"><a href="#cb9-532" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.linspace(<span class="fl">0.0</span>, <span class="fl">1.0</span>, n <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb9-533"><a href="#cb9-533" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> np.isclose(a, <span class="fl">0.0</span>):</span>
+<span id="cb9-534"><a href="#cb9-534" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> s</span>
+<span id="cb9-535"><a href="#cb9-535" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.5</span> <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">+</span> np.tanh(a <span class="op">*</span> (<span class="fl">2.0</span> <span class="op">*</span> s <span class="op">-</span> <span class="fl">1.0</span>)) <span class="op">/</span> np.tanh(a))</span>
+<span id="cb9-536"><a href="#cb9-536" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-537"><a href="#cb9-537" aria-hidden="true" tabindex="-1"></a>xf <span class="op">=</span> grid_faces(<span class="dv">20</span>, a<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb9-538"><a href="#cb9-538" aria-hidden="true" tabindex="-1"></a>yf <span class="op">=</span> grid_faces(<span class="dv">14</span>, a<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb9-539"><a href="#cb9-539" aria-hidden="true" tabindex="-1"></a>xc <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (xf[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> xf[<span class="dv">1</span>:])</span>
+<span id="cb9-540"><a href="#cb9-540" aria-hidden="true" tabindex="-1"></a>yc <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (yf[:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> yf[<span class="dv">1</span>:])</span>
+<span id="cb9-541"><a href="#cb9-541" aria-hidden="true" tabindex="-1"></a>dx, dy <span class="op">=</span> np.diff(xf), np.diff(yf)</span>
+<span id="cb9-542"><a href="#cb9-542" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-543"><a href="#cb9-543" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.<span class="bu">all</span>(dx <span class="op">&gt;</span> <span class="dv">0</span>) <span class="kw">and</span> np.<span class="bu">all</span>(dy <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb9-544"><a href="#cb9-544" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.isclose(np.<span class="bu">sum</span>(dx[:, <span class="va">None</span>] <span class="op">*</span> dy[<span class="va">None</span>, :]), <span class="fl">1.0</span>)</span>
+<span id="cb9-545"><a href="#cb9-545" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-546"><a href="#cb9-546" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">5</span>))</span>
+<span id="cb9-547"><a href="#cb9-547" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> xf:</span>
+<span id="cb9-548"><a href="#cb9-548" aria-hidden="true" tabindex="-1"></a>    ax.plot([x, x], [<span class="dv">0</span>, <span class="dv">1</span>], color<span class="op">=</span><span class="st">"steelblue"</span>, linewidth<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-549"><a href="#cb9-549" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y <span class="kw">in</span> yf:</span>
+<span id="cb9-550"><a href="#cb9-550" aria-hidden="true" tabindex="-1"></a>    ax.plot([<span class="dv">0</span>, <span class="dv">1</span>], [y, y], color<span class="op">=</span><span class="st">"steelblue"</span>, linewidth<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb9-551"><a href="#cb9-551" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"x"</span>, ylabel<span class="op">=</span><span class="st">"y"</span>, aspect<span class="op">=</span><span class="st">"equal"</span>, title<span class="op">=</span><span class="st">"Nondimensional stretched Cartesian grid"</span>)</span>
+<span id="cb9-552"><a href="#cb9-552" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb9-553"><a href="#cb9-553" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Minimum and maximum cell widths:"</span>, dx.<span class="bu">min</span>(), dx.<span class="bu">max</span>())</span>
+<span id="cb9-554"><a href="#cb9-554" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-555"><a href="#cb9-555" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-556"><a href="#cb9-556" aria-hidden="true" tabindex="-1"></a>**Check:** explain why $x_{i+1}-x_i$ differs from $\Delta x_i$, and why the sum of all cell areas must equal one.</span>
+<span id="cb9-557"><a href="#cb9-557" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-558"><a href="#cb9-558" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment 3: verify face interpolation on unequal cells</span></span>
+<span id="cb9-559"><a href="#cb9-559" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-560"><a href="#cb9-560" aria-hidden="true" tabindex="-1"></a>For a linear field $\phi(x)=2+3x$, the geometrically weighted interpolation at a face must reproduce the exact face value:</span>
+<span id="cb9-561"><a href="#cb9-561" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-562"><a href="#cb9-562" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-563"><a href="#cb9-563" aria-hidden="true" tabindex="-1"></a>\phi_f=\frac{x_E-x_f}{x_E-x_P}\phi_P+\frac{x_f-x_P}{x_E-x_P}\phi_E.</span>
+<span id="cb9-564"><a href="#cb9-564" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-565"><a href="#cb9-565" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-568"><a href="#cb9-568" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-569"><a href="#cb9-569" aria-hidden="true" tabindex="-1"></a>phi <span class="op">=</span> <span class="kw">lambda</span> x: <span class="fl">2.0</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">*</span> x</span>
+<span id="cb9-570"><a href="#cb9-570" aria-hidden="true" tabindex="-1"></a>xf_internal <span class="op">=</span> xf[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb9-571"><a href="#cb9-571" aria-hidden="true" tabindex="-1"></a>left <span class="op">=</span> xc[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb9-572"><a href="#cb9-572" aria-hidden="true" tabindex="-1"></a>right <span class="op">=</span> xc[<span class="dv">1</span>:]</span>
+<span id="cb9-573"><a href="#cb9-573" aria-hidden="true" tabindex="-1"></a>face_values <span class="op">=</span> ((right <span class="op">-</span> xf_internal) <span class="op">*</span> phi(left)</span>
+<span id="cb9-574"><a href="#cb9-574" aria-hidden="true" tabindex="-1"></a>               <span class="op">+</span> (xf_internal <span class="op">-</span> left) <span class="op">*</span> phi(right)) <span class="op">/</span> (right <span class="op">-</span> left)</span>
+<span id="cb9-575"><a href="#cb9-575" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(face_values, phi(xf_internal))</span>
+<span id="cb9-576"><a href="#cb9-576" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Maximum interpolation error:"</span>, np.<span class="bu">max</span>(np.<span class="bu">abs</span>(face_values <span class="op">-</span> phi(xf_internal))))</span>
+<span id="cb9-577"><a href="#cb9-577" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-578"><a href="#cb9-578" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-579"><a href="#cb9-579" aria-hidden="true" tabindex="-1"></a>This exactness test should be retained when the grid and interpolation routines are incorporated into the final solver.</span>
+<span id="cb9-580"><a href="#cb9-580" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-581"><a href="#cb9-581" aria-hidden="true" tabindex="-1"></a><span class="fu"># What the SIMPLE solver will eventually compute</span></span>
+<span id="cb9-582"><a href="#cb9-582" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-583"><a href="#cb9-583" aria-hidden="true" tabindex="-1"></a>The steady nondimensional momentum equations can be written schematically as</span>
+<span id="cb9-584"><a href="#cb9-584" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-585"><a href="#cb9-585" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-586"><a href="#cb9-586" aria-hidden="true" tabindex="-1"></a>a_Pu_P=\sum_{nb}a_{nb}u_{nb}+b_u-\left(\frac{\partial p}{\partial x}\right)_PV_u,</span>
+<span id="cb9-587"><a href="#cb9-587" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-588"><a href="#cb9-588" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-589"><a href="#cb9-589" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-590"><a href="#cb9-590" aria-hidden="true" tabindex="-1"></a>a_Pv_P=\sum_{nb}a_{nb}v_{nb}+b_v-\left(\frac{\partial p}{\partial y}\right)_PV_v.</span>
+<span id="cb9-591"><a href="#cb9-591" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-592"><a href="#cb9-592" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-593"><a href="#cb9-593" aria-hidden="true" tabindex="-1"></a>The coefficients depend on the momentum control-volume geometry, convection scheme, diffusion and under-relaxation. A guessed pressure field produces provisional velocities that generally violate discrete continuity. SIMPLE derives a pressure correction from this mass imbalance, corrects face velocities and repeats until the coupled equations converge. **The pressure-correction coefficients must be obtained from the discretized momentum equations**; they must not be copied from a time-projection Poisson equation.</span>
+<span id="cb9-594"><a href="#cb9-594" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-595"><a href="#cb9-595" aria-hidden="true" tabindex="-1"></a>At this stage, the key conceptual chain is:</span>
+<span id="cb9-596"><a href="#cb9-596" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-597"><a href="#cb9-597" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-598"><a href="#cb9-598" aria-hidden="true" tabindex="-1"></a>\text{conservation law}\ \longrightarrow\ \text{control-volume balance}\ \longrightarrow\ \text{face fluxes}\ \longrightarrow\ \text{algebraic system}\ \longrightarrow\ \text{verified solution}.</span>
+<span id="cb9-599"><a href="#cb9-599" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb9-600"><a href="#cb9-600" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-601"><a href="#cb9-601" aria-hidden="true" tabindex="-1"></a><span class="fu"># Worked conceptual questions</span></span>
+<span id="cb9-602"><a href="#cb9-602" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-603"><a href="#cb9-603" aria-hidden="true" tabindex="-1"></a>**Question 1.** Why does $\frac{\partial u}{\partial t}=0$ not imply zero fluid-particle acceleration?  </span>
+<span id="cb9-604"><a href="#cb9-604" aria-hidden="true" tabindex="-1"></a>**Answer.** The material derivative also includes $u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}$, which can be nonzero in a steady spatially varying field.</span>
+<span id="cb9-605"><a href="#cb9-605" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-606"><a href="#cb9-606" aria-hidden="true" tabindex="-1"></a>**Question 2.** Why does pressure not have a separately prescribed evolution equation in the constant-density incompressible model?  </span>
+<span id="cb9-607"><a href="#cb9-607" aria-hidden="true" tabindex="-1"></a>**Answer.** Pressure acts as a constraint variable whose gradients enforce divergence-free velocity. Pressure–velocity coupling is required to determine it consistently with momentum and continuity.</span>
+<span id="cb9-608"><a href="#cb9-608" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-609"><a href="#cb9-609" aria-hidden="true" tabindex="-1"></a>**Question 3.** Why is the same internal-face flux essential to two adjacent finite volumes?  </span>
+<span id="cb9-610"><a href="#cb9-610" aria-hidden="true" tabindex="-1"></a>**Answer.** It leaves one cell and enters its neighbor with equal magnitude and opposite sign, so internal fluxes cancel when cell balances are summed.</span>
+<span id="cb9-611"><a href="#cb9-611" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-612"><a href="#cb9-612" aria-hidden="true" tabindex="-1"></a>**Question 4.** Why does a fine grid not guarantee an accurate solution?  </span>
+<span id="cb9-613"><a href="#cb9-613" aria-hidden="true" tabindex="-1"></a>**Answer.** The scheme, boundary conditions, solver convergence, physical assumptions and numerical consistency must also be correct; mesh refinement is a test rather than a guarantee.</span>
+<span id="cb9-614"><a href="#cb9-614" aria-hidden="true" tabindex="-1"></a></span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
